@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bhagavad Gita</string>
+    <string name="widget_label">Bhagavad Gita Shlok</string>
+    <string name="widget_description">Read one Bhagavad Gita shlok at a time right on your Home Screen in your chosen language.</string>
+</resources>
