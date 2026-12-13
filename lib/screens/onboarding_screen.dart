@@ -57,7 +57,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void _togglePreviewTheme() {
     HapticFeedback.selectionClick();
     final next = widget.controller.themePreset == GitaThemePreset.sacredParchment
-        ? GitaThemePreset.midnightSaffron
+        ? GitaThemePreset.vrindavanDawn
         : GitaThemePreset.sacredParchment;
     widget.controller.setThemePreset(next);
   }
@@ -169,7 +169,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   Flexible(
                                     child: Text(
                                       isParchment
-                                          ? 'Midnight Dark'
+                                          ? 'Vrindavan Dawn'
                                           : 'Sacred Parchment',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,

@@ -43,8 +43,8 @@ void main() {
     expect(find.text('Bhagavad Gita,\none shlok at a time.'), findsOneWidget);
     await tester.tap(find.text('Sacred Parchment'));
     await tester.pumpAndSettle();
-    expect(find.text('Midnight Dark'), findsOneWidget);
-    await tester.tap(find.text('Midnight Dark'));
+    expect(find.text('Vrindavan Dawn'), findsOneWidget);
+    await tester.tap(find.text('Vrindavan Dawn'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Continue'));

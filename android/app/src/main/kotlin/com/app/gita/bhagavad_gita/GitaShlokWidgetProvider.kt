@@ -58,24 +58,24 @@ class GitaShlokWidgetProvider : HomeWidgetProvider() {
             "gita_shlok_translation",
             "You have a right to perform your prescribed duty, but you are not entitled to the fruits of action."
         ) ?: ""
-        val bgHex = widgetData.getString("gita_widget_bg_hex", "#18110B") ?: "#18110B"
-        val accentHex = widgetData.getString("gita_widget_accent_hex", "#F5A623") ?: "#F5A623"
-        val textHex = widgetData.getString("gita_widget_text_hex", "#FAF4EA") ?: "#FAF4EA"
+        val bgHex = widgetData.getString("gita_widget_bg_hex", "#0F211B") ?: "#0F211B"
+        val accentHex = widgetData.getString("gita_widget_accent_hex", "#E6C184") ?: "#E6C184"
+        val textHex = widgetData.getString("gita_widget_text_hex", "#F2F6F2") ?: "#F2F6F2"
 
         val bgColor = try {
             Color.parseColor(bgHex)
         } catch (_: Exception) {
-            Color.parseColor("#18110B")
+            Color.parseColor("#0F211B")
         }
         val accentColor = try {
             Color.parseColor(accentHex)
         } catch (_: Exception) {
-            Color.parseColor("#F5A623")
+            Color.parseColor("#E6C184")
         }
         val textColor = try {
             Color.parseColor(textHex)
         } catch (_: Exception) {
-            Color.parseColor("#FAF4EA")
+            Color.parseColor("#F2F6F2")
         }
         val isLightBg = Color.luminance(bgColor) > 0.5f
         val mutedColor = if (isLightBg) Color.parseColor("#7A6555") else Color.parseColor("#A89988")

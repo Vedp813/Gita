@@ -78,10 +78,10 @@ enum WidgetSyncMode {
 
 /// Atmospheric visual themes for the vertical shlok feed.
 enum GitaThemePreset {
-  midnightSaffron('midnight_saffron', 'Midnight Saffron'),
-  sacredParchment('sacred_parchment', 'Sacred Parchment'),
-  kurukshetraDusk('kurukshetra_dusk', 'Kurukshetra Dusk'),
   vrindavanDawn('vrindavan_dawn', 'Vrindavan Dawn'),
+  sacredParchment('sacred_parchment', 'Sacred Parchment'),
+  midnightSaffron('midnight_saffron', 'Midnight Saffron'),
+  kurukshetraDusk('kurukshetra_dusk', 'Kurukshetra Dusk'),
   pureObsidian('pure_obsidian', 'Pure Obsidian');
 
   const GitaThemePreset(this.id, this.label);
@@ -91,7 +91,7 @@ enum GitaThemePreset {
   static GitaThemePreset fromId(String? id) {
     return GitaThemePreset.values.firstWhere(
       (t) => t.id == id,
-      orElse: () => GitaThemePreset.midnightSaffron,
+      orElse: () => GitaThemePreset.vrindavanDawn,
     );
   }
 }

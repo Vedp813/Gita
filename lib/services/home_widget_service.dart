@@ -44,7 +44,7 @@ Future<void> gitaWidgetBackgroundCallback(Uri? uri) async {
 
     final langCode = prefs.getString('gita.language.v1') ?? 'en';
     final lang = GitaLanguage.fromCode(langCode);
-    final themeId = prefs.getString('gita.theme.v1') ?? 'midnight_saffron';
+    final themeId = prefs.getString('gita.theme.v1') ?? 'vrindavan_dawn';
     final palette = GitaThemes.of(GitaThemePreset.fromId(themeId));
 
     final repo = GitaRepository.instance;

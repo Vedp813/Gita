@@ -46,7 +46,7 @@ class GitaController extends ChangeNotifier {
   bool _onboardingDone = false;
   GitaLanguage _language = GitaLanguage.english;
   GitaLanguage _secondaryLanguage = GitaLanguage.hindi;
-  GitaThemePreset _themePreset = GitaThemePreset.midnightSaffron;
+  GitaThemePreset _themePreset = GitaThemePreset.vrindavanDawn;
   FeedOrderMode _feedOrder = FeedOrderMode.discovery;
   WidgetSyncMode _widgetMode = WidgetSyncMode.followCurrent;
 

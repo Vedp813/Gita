@@ -52,9 +52,9 @@ enum GitaWidgetStore {
     static func loadTheme() -> WidgetThemeColors {
         let defaults = UserDefaults(suiteName: kGitaAppGroupId)
         return WidgetThemeColors(
-            bgHex: defaults?.string(forKey: kKeyBgHex) ?? "#18110B",
-            accentHex: defaults?.string(forKey: kKeyAccentHex) ?? "#F5A623",
-            textHex: defaults?.string(forKey: kKeyTextHex) ?? "#FAF4EA"
+            bgHex: defaults?.string(forKey: kKeyBgHex) ?? "#0F211B",
+            accentHex: defaults?.string(forKey: kKeyAccentHex) ?? "#E6C184",
+            textHex: defaults?.string(forKey: kKeyTextHex) ?? "#F2F6F2"
         )
     }
 
