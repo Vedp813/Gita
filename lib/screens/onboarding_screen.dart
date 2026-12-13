@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/gita_strings.dart';
 import '../models/gita_models.dart';
 import '../services/gita_controller.dart';
 import '../theme/gita_themes.dart';
@@ -64,6 +65,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final p = widget.controller.palette;
+    final s = GitaStrings.of(_selectedLanguage);
     final isParchment =
         widget.controller.themePreset == GitaThemePreset.sacredParchment;
 
@@ -196,7 +198,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   children: [
                     _buildWelcomePage(p),
                     _buildLanguagePage(p),
-                    _buildRhythmPage(p),
+                    _buildRhythmPage(p, s),
                   ],
                 ),
               ),
@@ -217,7 +219,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                     ),
                     child: Text(
-                      _step == 2 ? 'Begin Reading' : 'Continue',
+                      _step == 2
+                          ? s.onboardingBegin
+                          : (_step == 1 ? s.onboardingContinue : 'Continue'),
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -284,7 +288,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  'Replace mindless scrolling with timeless wisdom. Swipe through all 701 shloks offline, in your language, and keep today’s shlok right on your Home Screen.',
+                  'Replace mindless scrolling with timeless wisdom. Swipe through all 701 shloks in your language, and keep today’s shlok right on your Home Screen.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: p.textSecondary,
@@ -311,11 +315,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     _FeatureChip(
                       icon: Icons.widgets_rounded,
                       label: 'Home Widget',
-                      palette: p,
-                    ),
-                    _FeatureChip(
-                      icon: Icons.offline_bolt_rounded,
-                      label: '100% Offline',
                       palette: p,
                     ),
                   ],
@@ -347,7 +346,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'All 18 chapters and 701 shloks are bundled locally. You can switch languages anytime with one tap.',
+            'Read all 18 chapters and 701 shloks in your preferred language. You can switch languages anytime with one tap.',
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 14,
@@ -421,14 +420,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _buildRhythmPage(GitaPalette p) {
+  Widget _buildRhythmPage(GitaPalette p, GitaStrings s) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'How would you like\nto scroll the Gita?',
+            s.onboardingRhythmTitle,
             style: TextStyle(
               color: p.textPrimary,
               fontSize: 27,
@@ -439,7 +438,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Swipe up for the next shlok, double-tap to save, or add the Home Screen widget to carry wisdom all day.',
+            s.onboardingRhythmSubtitle,
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 14,
@@ -450,9 +449,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           _RhythmOptionCard(
             selected: _selectedOrder == FeedOrderMode.discovery,
             icon: Icons.auto_awesome_rounded,
-            title: 'Discovery Flow (Recommended)',
-            description:
-                'Start with the most beloved shloks like BG 2.47, then flow effortlessly through daily discoveries.',
+            title: s.onboardingDiscoveryTitle,
+            description: s.onboardingDiscoveryDesc,
             accent: p.accent,
             surface: p.surface,
             border: p.surfaceBorder,
@@ -467,9 +465,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           _RhythmOptionCard(
             selected: _selectedOrder == FeedOrderMode.sequential,
             icon: Icons.menu_book_rounded,
-            title: 'Sequential Journey (1.1 → 18.78)',
-            description:
-                'Read chapter by chapter from Kurukshetra to Moksha Sanyasa Yoga, tracking every verse.',
+            title: s.onboardingSequentialTitle,
+            description: s.onboardingSequentialDesc,
             accent: p.accent,
             surface: p.surface,
             border: p.surfaceBorder,

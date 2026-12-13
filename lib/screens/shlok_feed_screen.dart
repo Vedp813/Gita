@@ -1,24 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../models/gita_models.dart';
 import '../services/gita_controller.dart';
 import '../widgets/ambient_canvas.dart';
-import '../widgets/display_settings_sheet.dart';
 import '../widgets/language_picker_sheet.dart';
-import '../widgets/shlok_insight_sheet.dart';
+import '../widgets/share_card_sheet.dart';
+import '../widgets/shlok_video_backdrop.dart';
+import '../widgets/shlok_video_sheet.dart';
+import '../widgets/streak_sheet.dart';
+import 'detailed_shlok_screen.dart';
 
-/// Full-screen TikTok-style vertical swipe feed — one Bhagavad Gita shlok at a time.
+/// Max-minimalism vertical shlok feed:
+/// - Embedded 9:16 video plays seamlessly behind the active shlok (ambient or custom)
+/// - Ultra-clean 2-pill top bar: Daily Streak (left) + Language Switcher (right)
+/// - Social-media style right-hand action rail (Save · Meaning · Watch · Share)
+///   eliminating the double bottom bar and giving full vertical breathing room
 class ShlokFeedScreen extends StatefulWidget {
   const ShlokFeedScreen({
     super.key,
     required this.controller,
-    required this.onOpenChapters,
+    this.isTabActive = true,
   });
 
   final GitaController controller;
-  final VoidCallback onOpenChapters;
+  final bool isTabActive;
 
   @override
   State<ShlokFeedScreen> createState() => _ShlokFeedScreenState();
@@ -28,12 +34,11 @@ class _ShlokFeedScreenState extends State<ShlokFeedScreen>
     with SingleTickerProviderStateMixin {
   late PageController _pageController;
   int _lastJumpRevision = -1;
-  bool _showSwipeHint = true;
 
-  // Double-tap heart burst animation
-  late AnimationController _heartController;
-  late Animation<double> _heartScale;
-  late Animation<double> _heartOpacity;
+  // Calm golden bookmark bloom on double-tap
+  late AnimationController _bloomController;
+  late Animation<double> _bloomScale;
+  late Animation<double> _bloomOpacity;
 
   @override
   void initState() {
@@ -44,34 +49,34 @@ class _ShlokFeedScreenState extends State<ShlokFeedScreen>
     );
     widget.controller.addListener(_onControllerUpdate);
 
-    _heartController = AnimationController(
+    _bloomController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 650),
+      duration: const Duration(milliseconds: 620),
     );
-    _heartScale = TweenSequence<double>([
+    _bloomScale = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween(begin: 0.4, end: 1.25).chain(
+        tween: Tween(begin: 0.45, end: 1.2).chain(
           CurveTween(curve: Curves.easeOutBack),
         ),
         weight: 45,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: 1.25, end: 1.0),
+        tween: Tween(begin: 1.2, end: 1.0),
         weight: 55,
       ),
-    ]).animate(_heartController);
-    _heartOpacity = TweenSequence<double>([
+    ]).animate(_bloomController);
+    _bloomOpacity = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0), weight: 20),
       TweenSequenceItem(tween: ConstantTween(1.0), weight: 45),
       TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 35),
-    ]).animate(_heartController);
+    ]).animate(_bloomController);
   }
 
   @override
   void dispose() {
     widget.controller.removeListener(_onControllerUpdate);
     _pageController.dispose();
-    _heartController.dispose();
+    _bloomController.dispose();
     super.dispose();
   }
 
@@ -93,64 +98,121 @@ class _ShlokFeedScreenState extends State<ShlokFeedScreen>
 
   Future<void> _handleDoubleTap(GitaShlok shlok) async {
     HapticFeedback.mediumImpact();
-    if (!widget.controller.isBookmarked(shlok.id)) {
+    final wasSaved = widget.controller.isBookmarked(shlok.id);
+    if (!wasSaved) {
       await widget.controller.toggleBookmark(shlok.id);
     }
-    _heartController.forward(from: 0);
+    _bloomController.forward(from: 0);
+    if (!wasSaved && mounted) {
+      _showSaveSnackBar(shlok, added: true);
+    }
   }
 
-  String _formattedShareText(GitaShlok shlok) {
+  void _showQuickTagSheet(GitaShlok shlok) {
     final c = widget.controller;
-    final translation = c.language == GitaLanguage.sanskrit
-        ? shlok.transliteration
-        : c.translationFor(shlok);
-    return [
-      'ॐ  Bhagavad Gita · Chapter ${shlok.chapter}, Shlok ${shlok.verse}',
-      '',
-      shlok.sanskrit,
-      '',
-      translation,
-      '',
-      '— Bhagavad Gita, one shlok at a time',
-    ].join('\n');
-  }
-
-  Future<void> _copyShlok(GitaShlok shlok) async {
-    HapticFeedback.lightImpact();
-    await Clipboard.setData(ClipboardData(text: _formattedShareText(shlok)));
-    if (!mounted) return;
-    _showToast(
-      icon: Icons.check_circle_rounded,
-      message: 'BG ${shlok.id} copied to clipboard',
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      constraints: const BoxConstraints(maxWidth: 480),
+      builder: (ctx) {
+        return AnimatedBuilder(
+          animation: c,
+          builder: (_, _) {
+            final p = c.palette;
+            final activeTag = c.tagForBookmark(shlok.id);
+            return Container(
+              decoration: BoxDecoration(
+                color: p.bgMiddle,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(26),
+                ),
+                border: Border.all(color: p.surfaceBorder),
+              ),
+              padding: EdgeInsets.fromLTRB(
+                22,
+                12,
+                22,
+                MediaQuery.of(ctx).padding.bottom + 24,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: p.textMuted.withValues(alpha: 0.45),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'BG ${shlok.id} · ${c.strings.actionSaved}',
+                    style: TextStyle(
+                      color: p.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: BookmarkTag.values.map((tag) {
+                      final selected = activeTag == tag;
+                      return ChoiceChip(
+                        label: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 4,
+                          ),
+                          child: Text(tag.displayLabel(c.language)),
+                        ),
+                        selected: selected,
+                        onSelected: (_) async {
+                          HapticFeedback.selectionClick();
+                          await c.setBookmarkTag(
+                            shlok.id,
+                            selected ? null : tag,
+                          );
+                          if (ctx.mounted) Navigator.of(ctx).pop();
+                        },
+                        selectedColor: p.accentSoft,
+                        backgroundColor: p.surface,
+                        side: BorderSide(
+                          color: selected ? p.accent : p.surfaceBorder,
+                        ),
+                        labelStyle: TextStyle(
+                          color: selected ? p.accent : p.textPrimary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
-  Future<void> _shareShlok(GitaShlok shlok) async {
-    HapticFeedback.lightImpact();
-    await SharePlus.instance.share(
-      ShareParams(text: _formattedShareText(shlok)),
-    );
-  }
-
-  Future<void> _pinToWidget(GitaShlok shlok) async {
-    HapticFeedback.mediumImpact();
-    await widget.controller.pinShlokToWidget(shlok.id);
-    if (!mounted) return;
-    _showToast(
-      icon: Icons.widgets_rounded,
-      message: 'BG ${shlok.id} pinned to your Home Screen widget',
-    );
-  }
-
-  void _showToast({required IconData icon, required String message}) {
-    final p = widget.controller.palette;
+  void _showSaveSnackBar(GitaShlok shlok, {required bool added}) {
+    final c = widget.controller;
+    final p = c.palette;
+    final s = c.strings;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.fromLTRB(20, 0, 20, 84),
-          duration: const Duration(seconds: 2),
+          margin: const EdgeInsets.fromLTRB(20, 0, 82, 88),
+          duration: const Duration(seconds: 3),
           backgroundColor: p.bgMiddle,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -158,11 +220,17 @@ class _ShlokFeedScreenState extends State<ShlokFeedScreen>
           ),
           content: Row(
             children: [
-              Icon(icon, color: p.accent, size: 18),
+              Icon(
+                added ? Icons.bookmark_rounded : Icons.bookmark_remove_outlined,
+                color: p.accent,
+                size: 18,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  message,
+                  added
+                      ? 'BG ${shlok.id} saved to bookmarks'
+                      : 'BG ${shlok.id} removed from bookmarks',
                   style: TextStyle(
                     color: p.textPrimary,
                     fontWeight: FontWeight.w600,
@@ -170,20 +238,94 @@ class _ShlokFeedScreenState extends State<ShlokFeedScreen>
                   ),
                 ),
               ),
+              if (added)
+                GestureDetector(
+                  onTap: () {
+                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                    _showQuickTagSheet(shlok);
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    child: Text(
+                      s.actionTag,
+                      style: TextStyle(
+                        color: p.accent,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
       );
   }
 
+  Future<void> _toggleSaveWithFeedback(GitaShlok shlok) async {
+    HapticFeedback.lightImpact();
+    final added = await widget.controller.toggleBookmark(shlok.id);
+    if (!mounted) return;
+    _showSaveSnackBar(shlok, added: added);
+  }
+
+  Future<void> _copyShlok(GitaShlok shlok) async {
+    HapticFeedback.lightImpact();
+    final c = widget.controller;
+    final tr = c.language == GitaLanguage.sanskrit
+        ? shlok.transliteration
+        : c.translationFor(shlok);
+    await Clipboard.setData(
+      ClipboardData(text: 'ॐ BG ${shlok.id}\n\n${shlok.sanskrit}\n\n$tr'),
+    );
+    if (!mounted) return;
+    final p = c.palette;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(20, 0, 82, 88),
+          duration: const Duration(seconds: 2),
+          backgroundColor: p.bgMiddle,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: p.accent.withValues(alpha: 0.45)),
+          ),
+          content: Text(
+            'BG ${shlok.id} copied to clipboard',
+            style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.w600),
+          ),
+        ),
+      );
+  }
+
+  void _goNextShlok() {
+    if (!_pageController.hasClients) return;
+    final next = widget.controller.currentFeedIndex + 1;
+    if (next < widget.controller.feed.length) {
+      HapticFeedback.selectionClick();
+      _pageController.animateToPage(
+        next,
+        duration: const Duration(milliseconds: 340),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
     final p = c.palette;
+    final s = c.strings;
     final feed = c.feed;
     if (feed.isEmpty) return const SizedBox.shrink();
 
     final current = c.currentShlok;
+    final isSaved = c.isBookmarked(current.id);
 
     return AmbientCanvas(
       palette: p,
@@ -191,7 +333,15 @@ class _ShlokFeedScreenState extends State<ShlokFeedScreen>
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Vertical TikTok-style snapping PageView (no inner competing scroll gesture)
+          // Embedded 9:16 video layer seamlessly playing behind the active shlok
+          ShlokVideoBackdrop(
+            entry: c.videoFor(current),
+            palette: p,
+            enabled: c.ambientVideoEnabled,
+            isActivePage: widget.isTabActive,
+          ),
+
+          // Full-screen vertical snapping PageView
           PageView.builder(
             key: const ValueKey('shlok_vertical_pageview'),
             controller: _pageController,
@@ -200,39 +350,41 @@ class _ShlokFeedScreenState extends State<ShlokFeedScreen>
             itemCount: feed.length,
             onPageChanged: (index) {
               HapticFeedback.selectionClick();
-              if (_showSwipeHint) {
-                setState(() => _showSwipeHint = false);
-              }
               c.onPageChanged(index);
             },
             itemBuilder: (context, index) {
               final shlok = feed[index];
-              return _ShlokPageCard(
+              return _ShlokSlide(
                 controller: c,
                 shlok: shlok,
+                hasNext: index < feed.length - 1,
+                onTapVerse: () {
+                  HapticFeedback.selectionClick();
+                  openDetailedShlokScreen(context, c, shlok);
+                },
                 onDoubleTap: () => _handleDoubleTap(shlok),
                 onLongPress: () => _copyShlok(shlok),
-                onOpenInsight: () => showShlokInsightSheet(context, c, shlok),
+                onNextTap: _goNextShlok,
               );
             },
           ),
 
-          // Double-tap heart burst overlay
+          // Double-tap golden bookmark bloom
           IgnorePointer(
             child: Center(
               child: AnimatedBuilder(
-                animation: _heartController,
+                animation: _bloomController,
                 builder: (_, _) {
-                  if (_heartOpacity.value <= 0.01) {
+                  if (_bloomOpacity.value <= 0.01) {
                     return const SizedBox.shrink();
                   }
                   return Opacity(
-                    opacity: _heartOpacity.value,
+                    opacity: _bloomOpacity.value,
                     child: Transform.scale(
-                      scale: _heartScale.value,
+                      scale: _bloomScale.value,
                       child: Icon(
-                        Icons.favorite_rounded,
-                        size: 96,
+                        Icons.bookmark_rounded,
+                        size: 92,
                         color: p.accent.withValues(alpha: 0.92),
                       ),
                     ),
@@ -242,337 +394,239 @@ class _ShlokFeedScreenState extends State<ShlokFeedScreen>
             ),
           ),
 
-          // Top HUD overlay (Chapter pill + Streak + Language selector)
+          // Max-Minimal Top Bar: ONLY Daily Streak (left) + Language Switcher (right)
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             child: SafeArea(
               bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                child: Row(
-                  children: [
-                    // Chapter pill
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Semantics(
-                          button: true,
-                          label: 'Open Chapters',
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 680),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        // Calm Daily Streak pill
+                        Tooltip(
+                          message: s.dailyStreak,
                           child: GestureDetector(
                             onTap: () {
                               HapticFeedback.selectionClick();
-                              widget.onOpenChapters();
+                              showStreakSheet(context, c);
                             },
-                            child: _GlassPill(
+                            child: _MinimalPill(
                               surface: p.surface,
                               border: p.surfaceBorder,
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(
-                                    'ॐ',
-                                    style: TextStyle(
-                                      color: p.accent,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 7),
-                                  Flexible(
-                                    child: Text(
-                                      'Ch ${current.chapter} · ${c.chapterTitleFor(current.chapter)}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: p.textPrimary,
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 3),
                                   Icon(
-                                    Icons.keyboard_arrow_down_rounded,
+                                    Icons.local_fire_department_rounded,
                                     size: 16,
-                                    color: p.textMuted,
+                                    color: p.accent,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    '${c.streakCount}',
+                                    style: TextStyle(
+                                      color: p.textPrimary,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
 
-                    // Streak pill
-                    _GlassPill(
-                      surface: p.surface,
-                      border: p.surfaceBorder,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 7,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.local_fire_department_rounded,
-                            size: 15,
-                            color: p.accent,
-                          ),
-                          const SizedBox(width: 3),
-                          Text(
-                            '${c.streakCount}',
-                            style: TextStyle(
-                              color: p.textPrimary,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w800,
+                        // Instant 9-Language Switcher pill
+                        Tooltip(
+                          message: 'Switch Language',
+                          child: GestureDetector(
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              showLanguagePickerSheet(context, c);
+                            },
+                            child: _MinimalPill(
+                              surface: p.accentSoft,
+                              border: p.accent.withValues(alpha: 0.45),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.translate_rounded,
+                                    size: 15,
+                                    color: p.accent,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    c.language.shortBadge,
+                                    style: TextStyle(
+                                      color: p.accent,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-
-                    // Instant Language Switcher pill
-                    Semantics(
-                      button: true,
-                      label: 'Switch Language',
-                      child: GestureDetector(
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          showLanguagePickerSheet(context, c);
-                        },
-                        child: _GlassPill(
-                          surface: p.accentSoft,
-                          border: p.accent.withValues(alpha: 0.45),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 11,
-                            vertical: 7,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.translate_rounded,
-                                size: 14,
-                                color: p.accent,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                c.language.shortBadge,
-                                style: TextStyle(
-                                  color: p.accent,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ],
-                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
 
-          // Right-hand TikTok-style floating action rail
+          // Ultra-minimal Right-Hand Action Rail: ONLY 3 iconic actions (Save · Watch · Share)
           Positioned(
             right: 12,
-            bottom: MediaQuery.of(context).padding.bottom + 94,
+            bottom: MediaQuery.of(context).padding.bottom + 84,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _RailActionButton(
+                _SocialRailButton(
                   tooltip: 'Save Shlok',
-                  icon: c.isBookmarked(current.id)
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                  label: 'Save',
-                  isActive: c.isBookmarked(current.id),
-                  activeColor: p.accent,
+                  icon: isSaved
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                  label: isSaved ? s.actionSaved : s.actionSave,
+                  highlighted: isSaved,
+                  accent: p.accent,
                   iconColor: p.textPrimary,
-                  labelColor: p.textMuted,
+                  labelColor: p.textSecondary,
                   surface: p.surface,
                   border: p.surfaceBorder,
-                  onTap: () {
-                    HapticFeedback.lightImpact();
-                    c.toggleBookmark(current.id);
-                  },
+                  onTap: () => _toggleSaveWithFeedback(current),
                 ),
-                const SizedBox(height: 13),
-                _RailActionButton(
-                  tooltip: 'Meaning & Insight',
-                  icon: Icons.auto_stories_rounded,
-                  label: 'Meaning',
-                  isActive: false,
-                  activeColor: p.accent,
+                const SizedBox(height: 18),
+                _SocialRailButton(
+                  tooltip: 'Watch Shlok Video',
+                  icon: Icons.play_circle_outline_rounded,
+                  label: s.actionWatch,
+                  highlighted: c.hasDedicatedVideo(current),
+                  accent: p.accent,
                   iconColor: p.textPrimary,
-                  labelColor: p.textMuted,
+                  labelColor: p.textSecondary,
                   surface: p.surface,
                   border: p.surfaceBorder,
                   onTap: () {
                     HapticFeedback.selectionClick();
-                    showShlokInsightSheet(context, c, current);
+                    showShlokVideoSheet(context, c, current);
                   },
                 ),
-                const SizedBox(height: 13),
-                _RailActionButton(
-                  tooltip: 'Pin to Home Widget',
-                  icon: c.widgetMode == WidgetSyncMode.pinnedShlok &&
-                          c.pinnedShlokId == current.id
-                      ? Icons.push_pin_rounded
-                      : Icons.widgets_outlined,
-                  label: 'Widget',
-                  isActive: c.widgetMode == WidgetSyncMode.pinnedShlok &&
-                      c.pinnedShlokId == current.id,
-                  activeColor: p.accent,
-                  iconColor: p.textPrimary,
-                  labelColor: p.textMuted,
-                  surface: p.surface,
-                  border: p.surfaceBorder,
-                  onTap: () => _pinToWidget(current),
-                ),
-                const SizedBox(height: 13),
-                _RailActionButton(
-                  tooltip: 'Copy or Share Shlok',
+                const SizedBox(height: 18),
+                _SocialRailButton(
+                  tooltip: 'Share Shlok Card',
                   icon: Icons.ios_share_rounded,
-                  label: 'Share',
-                  isActive: false,
-                  activeColor: p.accent,
+                  label: s.actionShare,
+                  highlighted: false,
+                  accent: p.accent,
                   iconColor: p.textPrimary,
-                  labelColor: p.textMuted,
-                  surface: p.surface,
-                  border: p.surfaceBorder,
-                  onTap: () => _shareShlok(current),
-                  onLongPress: () => _copyShlok(current),
-                ),
-                const SizedBox(height: 13),
-                _RailActionButton(
-                  tooltip: 'Reading Style & Themes',
-                  icon: Icons.tune_rounded,
-                  label: 'Style',
-                  isActive: false,
-                  activeColor: p.accent,
-                  iconColor: p.textPrimary,
-                  labelColor: p.textMuted,
+                  labelColor: p.textSecondary,
                   surface: p.surface,
                   border: p.surfaceBorder,
                   onTap: () {
                     HapticFeedback.selectionClick();
-                    showDisplaySettingsSheet(context, c);
+                    showShareCardSheet(context, c, current);
                   },
                 ),
               ],
             ),
           ),
-
-          // Subtle swipe-up cue on first load
-          if (_showSwipeHint)
-            Positioned(
-              left: 0,
-              right: 48,
-              bottom: MediaQuery.of(context).padding.bottom + 76,
-              child: IgnorePointer(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.keyboard_arrow_up_rounded,
-                      color: p.textMuted.withValues(alpha: 0.72),
-                      size: 19,
-                    ),
-                    Text(
-                      'Swipe up for next shlok',
-                      style: TextStyle(
-                        color: p.textMuted.withValues(alpha: 0.75),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.4,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
         ],
       ),
     );
   }
 }
 
-class _ShlokPageCard extends StatelessWidget {
-  const _ShlokPageCard({
+class _ShlokSlide extends StatelessWidget {
+  const _ShlokSlide({
     required this.controller,
     required this.shlok,
+    required this.hasNext,
+    required this.onTapVerse,
     required this.onDoubleTap,
     required this.onLongPress,
-    required this.onOpenInsight,
+    required this.onNextTap,
   });
 
   final GitaController controller;
   final GitaShlok shlok;
+  final bool hasNext;
+  final VoidCallback onTapVerse;
   final VoidCallback onDoubleTap;
   final VoidCallback onLongPress;
-  final VoidCallback onOpenInsight;
+  final VoidCallback onNextTap;
 
   @override
   Widget build(BuildContext context) {
     final p = controller.palette;
+    final s = controller.strings;
     final isSanskritOnly = controller.language == GitaLanguage.sanskrit;
     final translation = controller.translationFor(shlok);
 
-    // Gentle auto-fit factor for unusually long verses so every shlok breathes
-    // comfortably on a single screen without stealing the vertical PageView swipe.
+    // Adaptive typography scale so even the longest verses (e.g. BG 16.1 at 845 chars)
+    // and 130% elder font scaling display unclipped without an inner SingleChildScrollView.
     final totalChars = (controller.showSanskrit ? shlok.sanskrit.length : 0) +
         (controller.showTransliteration ? shlok.transliteration.length : 0) +
         translation.length;
-    final lengthDampener = totalChars > 560
-        ? 0.84
-        : totalChars > 440
-            ? 0.91
-            : 1.0;
-    final scale = controller.fontScale * lengthDampener;
+    final lengthDampener = totalChars > 740
+        ? 0.64
+        : totalChars > 600
+            ? 0.72
+            : totalChars > 480
+                ? 0.80
+                : totalChars > 360
+                    ? 0.88
+                    : 1.0;
 
     return SafeArea(
       child: Padding(
-        // Leave clean space for top HUD, right action rail, and bottom dock
-        padding: const EdgeInsets.fromLTRB(24, 62, 70, 108),
+        // Generous left/vertical breathing room, clear lane for right-hand social rail
+        padding: const EdgeInsets.fromLTRB(24, 62, 78, 90),
         child: LayoutBuilder(
           builder: (context, constraints) {
+            final heightFactor =
+                (constraints.maxHeight / 560.0).clamp(0.74, 1.04);
+            final scale =
+                (controller.fontScale * lengthDampener * heightFactor)
+                    .clamp(0.56, 1.35);
             return Center(
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: 620,
+                  maxWidth: 580,
                   maxHeight: constraints.maxHeight,
                 ),
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Double-tap to bookmark & long-press to copy wrap the shlok body only,
-                    // so the Insight button below responds in 0ms without double-tap delay.
                     Flexible(
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
+                        onTap: onTapVerse,
                         onDoubleTap: onDoubleTap,
                         onLongPress: onLongPress,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Verse & speaker header
+                            // Quiet verse badge + micro-chevron cue for deeper study + speaker
                             Row(
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 4,
+                                  padding: const EdgeInsets.fromLTRB(
+                                    10,
+                                    4,
+                                    6,
+                                    4,
                                   ),
                                   decoration: BoxDecoration(
                                     color: p.accentSoft,
@@ -581,14 +635,25 @@ class _ShlokPageCard extends StatelessWidget {
                                       color: p.accent.withValues(alpha: 0.35),
                                     ),
                                   ),
-                                  child: Text(
-                                    'SHLOK ${shlok.id}',
-                                    style: TextStyle(
-                                      color: p.accent,
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 1.1,
-                                    ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        '${s.navShlok.toUpperCase()} ${shlok.id}',
+                                        style: TextStyle(
+                                          color: p.accent,
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 1.0,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 2),
+                                      Icon(
+                                        Icons.chevron_right_rounded,
+                                        size: 15,
+                                        color: p.accent.withValues(alpha: 0.85),
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 const SizedBox(width: 10),
@@ -598,144 +663,130 @@ class _ShlokPageCard extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      color: p.textMuted,
-                                      fontSize: 12.5,
+                                      color: p.textSecondary,
+                                      fontSize: 13,
                                       fontWeight: FontWeight.w600,
-                                      letterSpacing: 0.3,
                                     ),
                                   ),
                                 ),
                               ],
                             ),
 
-                            const SizedBox(height: 18),
+                            const SizedBox(height: 16),
 
-                            // Flexible middle stage prevents overflow even at 130% scale on small phones
-                            Flexible(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (controller.showSanskrit ||
-                                      isSanskritOnly) ...[
-                                    Flexible(
-                                      flex: isSanskritOnly ? 5 : 3,
-                                      child: Text(
-                                        shlok.sanskrit,
-                                        maxLines: isSanskritOnly ? 10 : 6,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: p.sanskritColor,
-                                          fontSize:
-                                              (isSanskritOnly ? 22.5 : 18.5) *
-                                                  scale,
-                                          height: 1.58,
-                                          fontWeight: FontWeight.w600,
-                                          letterSpacing: 0.15,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 10),
-                                  ],
-
-                                  if (controller.showTransliteration &&
-                                      shlok.transliteration.isNotEmpty) ...[
-                                    Flexible(
-                                      flex: 2,
-                                      child: Text(
-                                        shlok.transliteration,
-                                        maxLines: 4,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: p.textMuted,
-                                          fontSize: 13.0 * scale,
-                                          height: 1.45,
-                                          fontStyle: FontStyle.italic,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 14),
-                                  ],
-
-                                  if (!isSanskritOnly) ...[
-                                    Container(
-                                      width: 44,
-                                      height: 2,
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          colors: [
-                                            p.accent,
-                                            p.accent.withValues(alpha: 0.0),
-                                          ],
-                                        ),
-                                        borderRadius: BorderRadius.circular(2),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 14),
-                                    Flexible(
-                                      flex: 5,
-                                      child: Text(
-                                        translation,
-                                        maxLines: 9,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: p.textPrimary,
-                                          fontSize: 20.0 * scale,
-                                          height: 1.48,
-                                          fontWeight: FontWeight.w500,
-                                          letterSpacing: -0.15,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    // Tap for full text, commentary & side-by-side comparison (instant 0ms tap)
-                    GestureDetector(
-                      onTap: onOpenInsight,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 9,
-                        ),
-                        decoration: BoxDecoration(
-                          color: p.surface,
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: p.surfaceBorder),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.auto_awesome_rounded,
-                              size: 15,
-                              color: p.accent,
-                            ),
-                            const SizedBox(width: 7),
-                            Flexible(
-                              child: Text(
-                                'Insight & Compare Languages',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: p.textSecondary,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
+                            // Original Sanskrit Devanagari
+                            if (controller.showSanskrit || isSanskritOnly) ...[
+                              Flexible(
+                                flex: isSanskritOnly ? 6 : 3,
+                                child: Text(
+                                  shlok.sanskrit,
+                                  maxLines: isSanskritOnly ? 12 : 6,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: p.sanskritColor,
+                                    fontSize:
+                                        (isSanskritOnly ? 22.5 : 18.5) * scale,
+                                    height: 1.56,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
-                            ),
+                              const SizedBox(height: 10),
+                            ],
+
+                            // Clean IAST transliteration
+                            if (controller.showTransliteration &&
+                                shlok.transliteration.isNotEmpty) ...[
+                              Flexible(
+                                flex: 2,
+                                child: Text(
+                                  shlok.transliteration,
+                                  maxLines: 4,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: p.textMuted,
+                                    fontSize: 13 * scale,
+                                    height: 1.44,
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                            ],
+
+                            // Golden hairline + Full Unclipped Translation
+                            if (!isSanskritOnly) ...[
+                              Container(
+                                width: 44,
+                                height: 2,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      p.accent,
+                                      p.accent.withValues(alpha: 0.0),
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              Flexible(
+                                flex: 6,
+                                child: Text(
+                                  translation,
+                                  maxLines: 18,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: p.textPrimary,
+                                    fontSize: 19.5 * scale,
+                                    height: 1.5,
+                                    fontWeight: FontWeight.w500,
+                                    letterSpacing: -0.1,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
                     ),
+
+                    // Subtle Next Shlok affordance (full 44pt accessible tap target for 60+ readers)
+                    if (hasNext) ...[
+                      const SizedBox(height: 8),
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onNextTap,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 44),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                              horizontal: 4,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  s.nextShlok,
+                                  style: TextStyle(
+                                    color: p.textMuted,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  size: 18,
+                                  color: p.textMuted,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -747,26 +798,25 @@ class _ShlokPageCard extends StatelessWidget {
   }
 }
 
-class _GlassPill extends StatelessWidget {
-  const _GlassPill({
+class _MinimalPill extends StatelessWidget {
+  const _MinimalPill({
     required this.surface,
     required this.border,
     required this.child,
-    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
   });
 
   final Color surface;
   final Color border;
   final Widget child;
-  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: padding,
+      constraints: const BoxConstraints(minHeight: 38),
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
       decoration: BoxDecoration(
         color: surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(color: border),
       ),
       child: child,
@@ -774,71 +824,77 @@ class _GlassPill extends StatelessWidget {
   }
 }
 
-class _RailActionButton extends StatelessWidget {
-  const _RailActionButton({
+class _SocialRailButton extends StatelessWidget {
+  const _SocialRailButton({
     required this.tooltip,
     required this.icon,
     required this.label,
-    required this.isActive,
-    required this.activeColor,
+    required this.highlighted,
+    required this.accent,
     required this.iconColor,
     required this.labelColor,
     required this.surface,
     required this.border,
     required this.onTap,
-    this.onLongPress,
   });
 
   final String tooltip;
   final IconData icon;
   final String label;
-  final bool isActive;
-  final Color activeColor;
+  final bool highlighted;
+  final Color accent;
   final Color iconColor;
   final Color labelColor;
   final Color surface;
   final Color border;
   final VoidCallback onTap;
-  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
     return Tooltip(
       message: tooltip,
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        onLongPress: onLongPress,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: isActive ? activeColor.withValues(alpha: 0.2) : surface,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isActive ? activeColor : border,
-                  width: isActive ? 1.4 : 1.0,
+        child: SizedBox(
+          width: 56,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: highlighted
+                      ? accent.withValues(alpha: 0.22)
+                      : surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: highlighted ? accent : border,
+                    width: highlighted ? 1.5 : 1.0,
+                  ),
+                ),
+                child: Icon(
+                  icon,
+                  size: 22,
+                  color: highlighted ? accent : iconColor,
                 ),
               ),
-              child: Icon(
-                icon,
-                size: 20,
-                color: isActive ? activeColor : iconColor,
+              const SizedBox(height: 5),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: highlighted ? accent : labelColor,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                color: isActive ? activeColor : labelColor,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

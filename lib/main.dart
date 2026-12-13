@@ -57,6 +57,14 @@ class _BhagavadGitaAppState extends State<BhagavadGitaApp>
           title: 'Bhagavad Gita',
           debugShowCheckedModeBanner: false,
           theme: GitaThemes.materialTheme(palette),
+          builder: (context, child) {
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: palette.isDark
+                  ? SystemUiOverlayStyle.light
+                  : SystemUiOverlayStyle.dark,
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
           home: !_controller.isReady
               ? _LoadingView(
                   bg: palette.bgBottom,

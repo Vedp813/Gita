@@ -207,7 +207,7 @@ struct GitaShlokWidgetView: View {
 
                     Spacer(minLength: 0)
 
-                    Text("Bhagavad Gita · \(entry.shlok.language)")
+                    Text("Bhagavad Gita")
                         .font(.system(size: 9.5, weight: .medium))
                         .foregroundColor(textPrimary.opacity(0.55))
                         .lineLimit(1)
@@ -264,7 +264,7 @@ struct GitaShlokWidgetView: View {
                     Spacer(minLength: 0)
 
                     HStack {
-                        Text("Bhagavad Gita · \(entry.shlok.language)")
+                        Text("Bhagavad Gita")
                             .font(.system(size: 10.5, weight: .medium))
                             .foregroundColor(textPrimary.opacity(0.55))
                         Spacer()

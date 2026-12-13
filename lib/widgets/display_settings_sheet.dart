@@ -29,6 +29,7 @@ class _DisplaySettingsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = controller.palette;
+    final s = controller.strings;
 
     return ConstrainedBox(
       constraints: BoxConstraints(
@@ -65,7 +66,7 @@ class _DisplaySettingsSheet extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Reading Experience',
+                    s.readingExperienceTitle,
                     style: TextStyle(
                       color: p.textPrimary,
                       fontSize: 20,
@@ -91,7 +92,7 @@ class _DisplaySettingsSheet extends StatelessWidget {
 
             // Themes
             Text(
-              'ATMOSPHERE',
+              s.atmosphereHeading,
               style: TextStyle(
                 color: p.textMuted,
                 fontSize: 11,
@@ -179,7 +180,7 @@ class _DisplaySettingsSheet extends StatelessWidget {
 
             // Feed Mode
             Text(
-              'SCROLL FLOW',
+              s.scrollFlowHeading,
               style: TextStyle(
                 color: p.textMuted,
                 fontSize: 11,
@@ -250,7 +251,7 @@ class _DisplaySettingsSheet extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'TEXT SIZE',
+                  s.textSizeHeading,
                   style: TextStyle(
                     color: p.textMuted,
                     fontSize: 11,
@@ -285,18 +286,25 @@ class _DisplaySettingsSheet extends StatelessWidget {
 
             // Toggles
             _ToggleRow(
-              label: 'Show Original Sanskrit (Devanagari)',
+              label: s.toggleShowSanskrit,
               value: controller.showSanskrit,
               paletteAccent: p.accent,
               textColor: p.textPrimary,
               onChanged: (v) => controller.setShowSanskrit(v),
             ),
                     _ToggleRow(
-                      label: 'Show Transliteration (Pronunciation)',
+                      label: s.toggleShowTransliteration,
                       value: controller.showTransliteration,
                       paletteAccent: p.accent,
                       textColor: p.textPrimary,
                       onChanged: (v) => controller.setShowTransliteration(v),
+                    ),
+                    _ToggleRow(
+                      label: s.toggleAutoPlayVideo,
+                      value: controller.ambientVideoEnabled,
+                      paletteAccent: p.accent,
+                      textColor: p.textPrimary,
+                      onChanged: (v) => controller.setAmbientVideoEnabled(v),
                     ),
                   ],
                 ),

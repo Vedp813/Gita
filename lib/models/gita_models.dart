@@ -96,6 +96,88 @@ enum GitaThemePreset {
   }
 }
 
+/// Optional one-tap reflection tags for organizing bookmarked shloks without folders.
+enum BookmarkTag {
+  peace('peace', 'Peace', 'शांति'),
+  strength('strength', 'Strength', 'शक्ति'),
+  clarity('clarity', 'Clarity', 'स्पष्टता'),
+  devotion('devotion', 'Devotion', 'भक्ति'),
+  daily('daily', 'Daily', 'दैनिक');
+
+  const BookmarkTag(this.id, this.label, this.hindiLabel);
+  final String id;
+  final String label;
+  final String hindiLabel;
+
+  String displayLabel(GitaLanguage lang) {
+    return switch ((this, lang)) {
+      (_, GitaLanguage.hindi || GitaLanguage.marathi || GitaLanguage.sanskrit) =>
+        hindiLabel,
+      (BookmarkTag.peace, GitaLanguage.gujarati) => 'શાંતિ',
+      (BookmarkTag.strength, GitaLanguage.gujarati) => 'શક્તિ',
+      (BookmarkTag.clarity, GitaLanguage.gujarati) => 'સ્પષ્ટતા',
+      (BookmarkTag.devotion, GitaLanguage.gujarati) => 'ભક્તિ',
+      (BookmarkTag.daily, GitaLanguage.gujarati) => 'દૈનિક',
+      (BookmarkTag.peace, GitaLanguage.tamil) => 'அமைதி',
+      (BookmarkTag.strength, GitaLanguage.tamil) => 'வலிமை',
+      (BookmarkTag.clarity, GitaLanguage.tamil) => 'தெளிவு',
+      (BookmarkTag.devotion, GitaLanguage.tamil) => 'பக்தி',
+      (BookmarkTag.daily, GitaLanguage.tamil) => 'தினசரி',
+      (BookmarkTag.peace, GitaLanguage.telugu) => 'శాంతి',
+      (BookmarkTag.strength, GitaLanguage.telugu) => 'బలం',
+      (BookmarkTag.clarity, GitaLanguage.telugu) => 'స్పష్టత',
+      (BookmarkTag.devotion, GitaLanguage.telugu) => 'భక్తి',
+      (BookmarkTag.daily, GitaLanguage.telugu) => 'రోజువారీ',
+      (BookmarkTag.peace, GitaLanguage.kannada) => 'ಶಾಂತಿ',
+      (BookmarkTag.strength, GitaLanguage.kannada) => 'ಶಕ್ತಿ',
+      (BookmarkTag.clarity, GitaLanguage.kannada) => 'ಸ್ಪಷ್ಟತೆ',
+      (BookmarkTag.devotion, GitaLanguage.kannada) => 'ಭಕ್ತಿ',
+      (BookmarkTag.daily, GitaLanguage.kannada) => 'ದೈನಂದಿನ',
+      (BookmarkTag.peace, GitaLanguage.bengali) => 'শান্তি',
+      (BookmarkTag.strength, GitaLanguage.bengali) => 'শক্তি',
+      (BookmarkTag.clarity, GitaLanguage.bengali) => 'স্বচ্ছতা',
+      (BookmarkTag.devotion, GitaLanguage.bengali) => 'ভক্তি',
+      (BookmarkTag.daily, GitaLanguage.bengali) => 'দৈনিক',
+      (_, GitaLanguage.english) => label,
+    };
+  }
+
+  static BookmarkTag? fromId(String? id) {
+    if (id == null) return null;
+    for (final t in BookmarkTag.values) {
+      if (t.id == id) return t;
+    }
+    return null;
+  }
+}
+
+/// Video configuration for a shlok or chapter loaded from `assets/data/videos.json`.
+class ShlokVideoEntry {
+  const ShlokVideoEntry({
+    required this.type,
+    required this.source,
+    required this.title,
+    this.isAmbientFallback = false,
+  });
+
+  /// 'asset' (local bundled mp4) or 'network' (https mp4/hls stream).
+  final String type;
+  final String source;
+  final String title;
+  final bool isAmbientFallback;
+
+  bool get isNetwork => type == 'network';
+
+  factory ShlokVideoEntry.fromJson(Map<String, dynamic> json) {
+    return ShlokVideoEntry(
+      type: (json['type'] ?? 'asset').toString(),
+      source: (json['source'] ?? '').toString(),
+      title: (json['title'] ?? '').toString(),
+      isAmbientFallback: json['is_ambient_fallback'] == true,
+    );
+  }
+}
+
 class GitaChapter {
   const GitaChapter({
     required this.chapter,

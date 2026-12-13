@@ -4,10 +4,10 @@ import 'package:flutter/services.dart';
 import '../services/gita_controller.dart';
 import 'chapters_screen.dart';
 import 'saved_screen.dart';
-import 'settings_screen.dart';
 import 'shlok_feed_screen.dart';
 
-/// Main shell with floating glass bottom dock over the full-screen vertical shlok feed.
+/// Ultra-minimal 3-tab shell (`Shlok` · `Chapters` · `Saved`), pairing crisp icons
+/// with localized labels for instant clarity across all age groups.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.controller});
 
@@ -19,6 +19,31 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tabIndex = 0;
+  int _lastExternalJumpRevision = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _lastExternalJumpRevision = widget.controller.externalJumpRevision;
+    widget.controller.addListener(_onExternalJumpCheck);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onExternalJumpCheck);
+    super.dispose();
+  }
+
+  void _onExternalJumpCheck() {
+    if (widget.controller.externalJumpRevision != _lastExternalJumpRevision) {
+      _lastExternalJumpRevision = widget.controller.externalJumpRevision;
+      if (!mounted) return;
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      if (_tabIndex != 0) {
+        setState(() => _tabIndex = 0);
+      }
+    }
+  }
 
   void _openShlokInFeed(String shlokId) {
     widget.controller.jumpToShlok(shlokId);
@@ -28,9 +53,13 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
-    final p = c.palette;
+    return ListenableBuilder(
+      listenable: c,
+      builder: (context, _) {
+        final p = c.palette;
+        final s = c.strings;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+        return AnnotatedRegion<SystemUiOverlayStyle>(
       value: p.isDark
           ? SystemUiOverlayStyle.light
           : SystemUiOverlayStyle.dark,
@@ -41,7 +70,7 @@ class _HomeShellState extends State<HomeShell> {
           children: [
             ShlokFeedScreen(
               controller: c,
-              onOpenChapters: () => setState(() => _tabIndex = 1),
+              isTabActive: _tabIndex == 0,
             ),
             ChaptersScreen(
               controller: c,
@@ -51,70 +80,73 @@ class _HomeShellState extends State<HomeShell> {
               controller: c,
               onSelectShlok: _openShlokInFeed,
             ),
-            SettingsScreen(controller: c),
           ],
         ),
         bottomNavigationBar: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 10),
             child: Center(
               heightFactor: 1.0,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 460),
+                constraints: const BoxConstraints(maxWidth: 360),
                 child: Container(
                   height: 62,
                   padding: const EdgeInsets.symmetric(horizontal: 6),
-              decoration: BoxDecoration(
-                color: p.isDark
-                    ? p.bgTop.withValues(alpha: 0.88)
-                    : Colors.white.withValues(alpha: 0.92),
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: p.surfaceBorder),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: p.isDark ? 0.4 : 0.1),
-                    blurRadius: 24,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  for (final entry in const [
-                    (0, Icons.swipe_vertical_rounded, 'Shlok'),
-                    (1, Icons.menu_book_rounded, 'Chapters'),
-                    (2, Icons.favorite_rounded, 'Saved'),
-                    (3, Icons.widgets_rounded, 'Widget'),
-                  ])
-                    if (_tabIndex == entry.$1)
-                      Flexible(
-                        child: _NavItem(
-                          icon: entry.$2,
-                          label: entry.$3,
-                          selected: true,
-                          accent: p.accent,
-                          muted: p.textMuted,
-                          onTap: () => _selectTab(entry.$1),
+                  decoration: BoxDecoration(
+                    color: p.isDark
+                        ? p.bgTop.withValues(alpha: 0.92)
+                        : Colors.white.withValues(alpha: 0.95),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(color: p.surfaceBorder),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(
+                          alpha: p.isDark ? 0.42 : 0.1,
                         ),
-                      )
-                    else
-                      _NavItem(
-                        icon: entry.$2,
-                        label: entry.$3,
-                        selected: false,
+                        blurRadius: 24,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      _NavTab(
+                        tooltip: 'Shlok',
+                        icon: Icons.auto_awesome_rounded,
+                        label: s.navShlok,
+                        selected: _tabIndex == 0,
                         accent: p.accent,
                         muted: p.textMuted,
-                        onTap: () => _selectTab(entry.$1),
+                        onTap: () => _selectTab(0),
                       ),
-                ],
-              ),
+                      _NavTab(
+                        tooltip: 'Chapters',
+                        icon: Icons.menu_book_rounded,
+                        label: s.navChapters,
+                        selected: _tabIndex == 1,
+                        accent: p.accent,
+                        muted: p.textMuted,
+                        onTap: () => _selectTab(1),
+                      ),
+                      _NavTab(
+                        tooltip: 'Saved',
+                        icon: Icons.bookmark_rounded,
+                        label: s.navSaved,
+                        selected: _tabIndex == 2,
+                        accent: p.accent,
+                        muted: p.textMuted,
+                        onTap: () => _selectTab(2),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
       ),
+    );
+      },
     );
   }
 
@@ -125,8 +157,9 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-class _NavItem extends StatelessWidget {
-  const _NavItem({
+class _NavTab extends StatelessWidget {
+  const _NavTab({
+    required this.tooltip,
     required this.icon,
     required this.label,
     required this.selected,
@@ -135,6 +168,7 @@ class _NavItem extends StatelessWidget {
     required this.onTap,
   });
 
+  final String tooltip;
   final IconData icon;
   final String label;
   final bool selected;
@@ -144,42 +178,38 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          padding: EdgeInsets.symmetric(
-            horizontal: selected ? 14 : 12,
-            vertical: 9,
-          ),
-          decoration: BoxDecoration(
-            color:
-                selected ? accent.withValues(alpha: 0.16) : Colors.transparent,
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 20, color: selected ? accent : muted),
-              if (selected) ...[
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: accent,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                    ),
+    return Expanded(
+      child: Tooltip(
+        message: tooltip,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
+            decoration: BoxDecoration(
+              color: selected
+                  ? accent.withValues(alpha: 0.14)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 21, color: selected ? accent : muted),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: selected ? accent : muted,
+                    fontSize: 11,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                   ),
                 ),
               ],
-            ],
+            ),
           ),
         ),
       ),

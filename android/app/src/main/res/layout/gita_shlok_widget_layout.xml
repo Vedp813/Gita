@@ -88,7 +88,7 @@
         android:layout_marginTop="6dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="Bhagavad Gita · English"
+        android:text="Bhagavad Gita"
         android:textColor="#8D7E6E"
         android:textSize="10sp" />
 

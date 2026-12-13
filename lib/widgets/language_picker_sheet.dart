@@ -92,7 +92,7 @@ class _LanguagePickerSheet extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'All 701 shloks are stored locally offline — switch anytime.',
+              'Read all 701 shloks in your preferred language — switch anytime.',
               style: TextStyle(color: p.textMuted, fontSize: 13),
             ),
             const SizedBox(height: 16),

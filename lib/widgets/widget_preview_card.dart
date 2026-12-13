@@ -25,7 +25,9 @@ class WidgetPreviewCard extends StatelessWidget {
     final firstSanskritLine = shlok.sanskrit
         .split('\n')
         .map((e) => e.trim())
-        .where((e) => e.isNotEmpty && !e.contains('उवाच'))
+        .where(
+          (e) => e.isNotEmpty && !e.contains('उवाच') && !e.contains('ुवाच'),
+        )
         .take(1)
         .join();
 
@@ -42,7 +44,7 @@ class WidgetPreviewCard extends StatelessWidget {
         border: Border.all(color: p.accent.withValues(alpha: 0.35), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: Colors.black.withValues(alpha: p.isDark ? 0.25 : 0.08),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -127,7 +129,7 @@ class WidgetPreviewCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Bhagavad Gita · ${controller.language.nativeName}',
+                  'Bhagavad Gita',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -139,7 +141,7 @@ class WidgetPreviewCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'Tap → for next',
+                controller.strings.widgetTapNextHint,
                 style: TextStyle(
                   color: p.accent.withValues(alpha: 0.85),
                   fontSize: 11,

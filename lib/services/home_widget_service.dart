@@ -251,8 +251,8 @@ class HomeWidgetService {
         .where((l) => l.isNotEmpty)
         .toList();
     if (lines.length <= 2) return lines.join('\n');
-    // Skip speaker prefix line like "श्रीभगवानुवाच |" in compact widget preview
-    if (lines.first.contains('उवाच')) {
+    // Skip speaker prefix line like "श्रीभगवानुवाच |" or "अर्जुन उवाच |" in compact widget preview
+    if (lines.first.contains('उवाच') || lines.first.contains('ुवाच')) {
       return lines.skip(1).take(2).join('\n');
     }
     return lines.take(2).join('\n');

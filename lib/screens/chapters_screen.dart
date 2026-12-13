@@ -36,6 +36,7 @@ class _ChaptersScreenState extends State<ChaptersScreen> {
   Widget build(BuildContext context) {
     final c = widget.controller;
     final p = c.palette;
+    final st = c.strings;
     final searchResults = _query.trim().isEmpty ? const <GitaShlok>[] : c.search(_query);
 
     return AmbientCanvas(
@@ -58,7 +59,7 @@ class _ChaptersScreenState extends State<ChaptersScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Chapters',
+                            st.navChapters,
                             style: TextStyle(
                               color: p.textPrimary,
                               fontSize: 28,
@@ -68,7 +69,10 @@ class _ChaptersScreenState extends State<ChaptersScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${c.readIds.length} of ${c.allShloks.length} shloks explored',
+                            st.shloksExplored(
+                              c.readIds.length,
+                              c.allShloks.length,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -111,7 +115,7 @@ class _ChaptersScreenState extends State<ChaptersScreen> {
                 onChanged: (v) => setState(() => _query = v),
                 style: TextStyle(color: p.textPrimary, fontSize: 14.5),
                 decoration: InputDecoration(
-                  hintText: 'Search shlok (e.g. 2.47, karma, धर्म)...',
+                  hintText: st.searchHint,
                   hintStyle: TextStyle(color: p.textMuted, fontSize: 14),
                   prefixIcon: Icon(Icons.search_rounded, color: p.textMuted),
                   suffixIcon: _query.isNotEmpty
@@ -161,6 +165,8 @@ class _ChaptersScreenState extends State<ChaptersScreen> {
                             ? 0.0
                             : readCount / ch.versesCount;
                         final isExpanded = _expandedChapter == ch.chapter;
+                        final isCurrentChapter =
+                            c.currentShlok.chapter == ch.chapter;
                         final verses = c.shloksForChapter(ch.chapter);
 
                         return AnimatedContainer(
@@ -169,7 +175,11 @@ class _ChaptersScreenState extends State<ChaptersScreen> {
                             color: p.surface,
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                              color: isExpanded ? p.accent : p.surfaceBorder,
+                              color: isExpanded
+                                  ? p.accent
+                                  : isCurrentChapter
+                                      ? p.accent.withValues(alpha: 0.45)
+                                      : p.surfaceBorder,
                             ),
                           ),
                           child: Column(
@@ -226,7 +236,7 @@ class _ChaptersScreenState extends State<ChaptersScreen> {
                                                 ),
                                                 const SizedBox(height: 2),
                                                 Text(
-                                                  '${ch.sanskritName} · ${ch.versesCount} shloks',
+                                                  '${ch.sanskritName} · ${ch.versesCount} ${st.shloksCountSuffix}',
                                                   style: TextStyle(
                                                     color: p.textMuted,
                                                     fontSize: 12.5,
@@ -272,15 +282,13 @@ class _ChaptersScreenState extends State<ChaptersScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        c.language == GitaLanguage.hindi
-                                            ? ch.summaryHi
-                                            : ch.summaryEn,
-                                        maxLines: 3,
+                                        c.chapterSummaryFor(ch.chapter),
+                                        maxLines: 4,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           color: p.textSecondary,
-                                          fontSize: 13,
-                                          height: 1.45,
+                                          fontSize: 13.5,
+                                          height: 1.5,
                                         ),
                                       ),
                                       const SizedBox(height: 14),
@@ -297,8 +305,8 @@ class _ChaptersScreenState extends State<ChaptersScreen> {
                                               widget.onSelectShlok(s.id);
                                             },
                                             child: Container(
-                                              width: 42,
-                                              height: 36,
+                                              width: 48,
+                                              height: 44,
                                               decoration: BoxDecoration(
                                                 color: isCurrent
                                                     ? p.accent
@@ -309,7 +317,7 @@ class _ChaptersScreenState extends State<ChaptersScreen> {
                                                               alpha: 0.45,
                                                             ),
                                                 borderRadius:
-                                                    BorderRadius.circular(10),
+                                                    BorderRadius.circular(12),
                                                 border: Border.all(
                                                   color: isCurrent || read
                                                       ? p.accent
@@ -327,7 +335,7 @@ class _ChaptersScreenState extends State<ChaptersScreen> {
                                                         : read
                                                             ? p.accent
                                                             : p.textPrimary,
-                                                    fontSize: 12.5,
+                                                    fontSize: 13.5,
                                                     fontWeight: FontWeight.w700,
                                                   ),
                                                 ),
@@ -369,7 +377,7 @@ class _ChaptersScreenState extends State<ChaptersScreen> {
               Icon(Icons.search_off_rounded, size: 34, color: p.textMuted),
               const SizedBox(height: 10),
               Text(
-                'No matching shloks found for "$_query"',
+                c.strings.noSearchResults(_query),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: p.textPrimary,
@@ -384,7 +392,7 @@ class _ChaptersScreenState extends State<ChaptersScreen> {
                   setState(() => _query = '');
                 },
                 child: Text(
-                  'Clear Search',
+                  c.strings.clearSearch,
                   style: TextStyle(
                     color: p.accent,
                     fontWeight: FontWeight.w700,

@@ -1,0 +1,13 @@
+{
+  "default_ambient": {
+    "type": "asset",
+    "source": "assets/videos/ambient_gita_loop.mp4",
+    "title": "Ambient Sacred Glow",
+    "is_ambient_fallback": true
+  },
+  "verses": {
+  },
+  "chapters": {
+  },
+  "_how_to_add_videos": "Place your produced .mp4 files in assets/videos/ (or use https:// URLs) and map them by shlok ID under 'verses' (e.g. \"2.47\": {\"type\": \"asset\", \"source\": \"assets/videos/2_47.mp4\", \"title\": \"Karma Yoga — BG 2.47\"}) or by chapter under 'chapters' (e.g. \"2\": {...})."
+}

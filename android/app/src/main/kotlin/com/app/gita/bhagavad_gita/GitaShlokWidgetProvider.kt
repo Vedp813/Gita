@@ -3,8 +3,10 @@ package com.app.gita.bhagavad_gita
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
@@ -56,13 +58,36 @@ class GitaShlokWidgetProvider : HomeWidgetProvider() {
             "gita_shlok_translation",
             "You have a right to perform your prescribed duty, but you are not entitled to the fruits of action."
         ) ?: ""
-        val languageLabel = widgetData.getString("gita_shlok_language", "English") ?: "English"
+        val bgHex = widgetData.getString("gita_widget_bg_hex", "#18110B") ?: "#18110B"
         val accentHex = widgetData.getString("gita_widget_accent_hex", "#F5A623") ?: "#F5A623"
+        val textHex = widgetData.getString("gita_widget_text_hex", "#FAF4EA") ?: "#FAF4EA"
 
+        val bgColor = try {
+            Color.parseColor(bgHex)
+        } catch (_: Exception) {
+            Color.parseColor("#18110B")
+        }
         val accentColor = try {
             Color.parseColor(accentHex)
         } catch (_: Exception) {
             Color.parseColor("#F5A623")
+        }
+        val textColor = try {
+            Color.parseColor(textHex)
+        } catch (_: Exception) {
+            Color.parseColor("#FAF4EA")
+        }
+        val isLightBg = Color.luminance(bgColor) > 0.5f
+        val mutedColor = if (isLightBg) Color.parseColor("#7A6555") else Color.parseColor("#A89988")
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            views.setColorStateList(
+                R.id.gita_widget_root,
+                "setBackgroundTintList",
+                ColorStateList.valueOf(bgColor)
+            )
+        } else {
+            views.setInt(R.id.gita_widget_root, "setBackgroundColor", bgColor)
         }
 
         val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
@@ -83,7 +108,7 @@ class GitaShlokWidgetProvider : HomeWidgetProvider() {
             views.setViewVisibility(R.id.widget_chapter_title, View.VISIBLE)
             views.setTextViewText(R.id.widget_chapter_title, chapterTitle)
             views.setViewVisibility(R.id.widget_footer, View.VISIBLE)
-            views.setTextViewText(R.id.widget_footer, "Bhagavad Gita · $languageLabel")
+            views.setTextViewText(R.id.widget_footer, "Bhagavad Gita")
 
             if (sanskrit.isBlank()) {
                 views.setViewVisibility(R.id.widget_sanskrit_text, View.GONE)
@@ -95,7 +120,11 @@ class GitaShlokWidgetProvider : HomeWidgetProvider() {
             views.setInt(R.id.widget_translation_text, "setMaxLines", if (isLarge) 8 else 4)
         }
 
+        views.setTextColor(R.id.widget_chapter_title, mutedColor)
+        views.setTextColor(R.id.widget_footer, mutedColor)
+        views.setTextColor(R.id.widget_sanskrit_text, accentColor)
         views.setTextColor(R.id.widget_next_btn, accentColor)
+        views.setTextColor(R.id.widget_translation_text, textColor)
         views.setTextViewText(R.id.widget_translation_text, translation)
 
         // Tap card -> launch Bhagavad Gita app straight to this shlok
