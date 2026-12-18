@@ -62,7 +62,7 @@ class _WidgetGuideSheet extends StatelessWidget {
         : const [
             ('Long-press Home Screen', 'Touch and hold an empty space on your Home Screen.'),
             ('Tap Widgets', 'Open your Widgets gallery and find "Bhagavad Gita".'),
-            ('Drag to Home Screen', 'Drop the Shlok card anywhere — tap → anytime for the next shlok.'),
+            ('Drag to Home Screen', 'Drop the Shlok card anywhere, and tap → anytime for the next shlok.'),
           ];
 
     return ConstrainedBox(

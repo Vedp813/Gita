@@ -1,13 +1,40 @@
 {
-  "default_ambient": {
-    "type": "asset",
-    "source": "assets/videos/ambient_gita_loop.mp4",
-    "title": "Ambient Sacred Glow",
-    "is_ambient_fallback": true
-  },
+  "enabled_languages_v1": [
+    "en",
+    "hi",
+    "es"
+  ],
   "verses": {
+    "1.1": {
+      "en": "",
+      "hi": "",
+      "es": ""
+    },
+    "1.2": {
+      "en": "",
+      "hi": "",
+      "es": ""
+    },
+    "1.3": {
+      "en": "",
+      "hi": "",
+      "es": ""
+    },
+    "1.4": {
+      "en": "",
+      "hi": "",
+      "es": ""
+    },
+    "1.5": {
+      "en": "",
+      "hi": "",
+      "es": ""
+    },
+    "1.6": {
+      "en": "",
+      "hi": "",
+      "es": ""
+    }
   },
-  "chapters": {
-  },
-  "_how_to_add_videos": "Place your produced .mp4 files in assets/videos/ (or use https:// URLs) and map them by shlok ID under 'verses' (e.g. \"2.47\": {\"type\": \"asset\", \"source\": \"assets/videos/2_47.mp4\", \"title\": \"Karma Yoga — BG 2.47\"}) or by chapter under 'chapters' (e.g. \"2\": {...})."
+  "_instructions": "Attach YouTube Short or video links per language ('en', 'hi', 'es') for each shlok ID. Watch stays hidden whenever no link is attached or when another language is active in version 1."
 }

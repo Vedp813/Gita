@@ -116,6 +116,7 @@ class GitaStrings {
 
   String get streakQuote => switch (lang) {
         GitaLanguage.hindi => 'प्रतिदिन एक श्लोक से मन में शांति बढ़ती है।',
+        GitaLanguage.spanish => 'La calma crece un shlok cada día.',
         GitaLanguage.gujarati => 'દરરોજ એક શ્લોકથી મનમાં શાંતિ વધે છે.',
         GitaLanguage.marathi => 'दररोज एका श्लोकाने मनात शांतता वाढते.',
         GitaLanguage.tamil => 'தினமும் ஒரு ஸ்லோகம் மன அமைதியை வளர்க்கும்.',
@@ -127,19 +128,21 @@ class GitaStrings {
       };
 
   String get pronunciationHeading => switch (lang) {
-        GitaLanguage.hindi => 'उच्चारण (IAST)',
-        GitaLanguage.gujarati => 'ઉચ્ચારણ (IAST)',
-        GitaLanguage.marathi => 'उच्चार (IAST)',
-        GitaLanguage.tamil => 'உச்சரிப்பு (IAST)',
-        GitaLanguage.telugu => 'ఉచ్చారణ (IAST)',
-        GitaLanguage.kannada => 'ಉಚ್ಚಾರಣೆ (IAST)',
-        GitaLanguage.bengali => 'উচ্চারণ (IAST)',
-        GitaLanguage.sanskrit => 'उच्चारणम् (IAST)',
-        GitaLanguage.english => 'PRONUNCIATION (IAST)',
+        GitaLanguage.hindi => 'उच्चारण',
+        GitaLanguage.spanish => 'PRONUNCIACIÓN',
+        GitaLanguage.gujarati => 'ઉચ્ચારણ',
+        GitaLanguage.marathi => 'उच्चार',
+        GitaLanguage.tamil => 'உச்சரிப்பு',
+        GitaLanguage.telugu => 'ఉచ్చారణ',
+        GitaLanguage.kannada => 'ಉಚ್ಚಾರಣೆ',
+        GitaLanguage.bengali => 'উচ্চারণ',
+        GitaLanguage.sanskrit => 'उच्चारणम्',
+        GitaLanguage.english => 'PRONUNCIATION',
       };
 
   String get actionChange => switch (lang) {
         GitaLanguage.hindi => 'बदलें',
+        GitaLanguage.spanish => 'Cambiar',
         GitaLanguage.gujarati => 'બદલો',
         GitaLanguage.marathi => 'बदला',
         GitaLanguage.tamil => 'மாற்று',
@@ -152,6 +155,7 @@ class GitaStrings {
 
   String get clearSearch => switch (lang) {
         GitaLanguage.hindi => 'खोज साफ़ करें',
+        GitaLanguage.spanish => 'Limpiar búsqueda',
         GitaLanguage.gujarati => 'શોધ સાફ કરો',
         GitaLanguage.marathi => 'शोध साफ करा',
         GitaLanguage.tamil => 'தேடலை அழி',
@@ -164,6 +168,7 @@ class GitaStrings {
 
   String noSearchResults(String q) => switch (lang) {
         GitaLanguage.hindi => '"$q" के लिए कोई श्लोक नहीं मिला',
+        GitaLanguage.spanish => 'No se encontraron shloks para "$q"',
         GitaLanguage.gujarati => '"$q" માટે કોઈ શ્લોક મળ્યો નથી',
         GitaLanguage.marathi => '"$q" साठी कोणताही श्लोक सापडला नाही',
         GitaLanguage.tamil => '"$q" க்கான ஸ்லோகம் எதுவும் கிடைக்கவில்லை',
@@ -176,6 +181,7 @@ class GitaStrings {
 
   String get readingAndAppearance => switch (lang) {
         GitaLanguage.hindi => 'पठन और रूप-रंग',
+        GitaLanguage.spanish => 'LECTURA Y APARIENCIA',
         GitaLanguage.gujarati => 'વાંચન અને દેખાવ',
         GitaLanguage.marathi => 'वाचन आणि स्वरूप',
         GitaLanguage.tamil => 'வாசிப்பு & தோற்றம்',
@@ -188,6 +194,7 @@ class GitaStrings {
 
   String get primaryLanguageTitle => switch (lang) {
         GitaLanguage.hindi => 'मुख्य श्लोक भाषा',
+        GitaLanguage.spanish => 'Idioma del Shlok',
         GitaLanguage.gujarati => 'મુખ્ય શ્લોક ભાષા',
         GitaLanguage.marathi => 'मुख्य श्लोक भाषा',
         GitaLanguage.tamil => 'முதன்மை ஸ்லோக மொழி',
@@ -200,6 +207,7 @@ class GitaStrings {
 
   String get comparisonLanguageTitle => switch (lang) {
         GitaLanguage.hindi => 'तुलना की भाषा',
+        GitaLanguage.spanish => 'Idioma de comparación',
         GitaLanguage.gujarati => 'તુલનાની ભાષા',
         GitaLanguage.marathi => 'तुलना भाषा',
         GitaLanguage.tamil => 'ஒப்பீட்டு மொழி',
@@ -212,6 +220,7 @@ class GitaStrings {
 
   String get themeTextVideoTitle => switch (lang) {
         GitaLanguage.hindi => 'थीम, अक्षर आकार और वीडियो',
+        GitaLanguage.spanish => 'Tema, Tamaño de Texto y Video',
         GitaLanguage.gujarati => 'થીમ, અક્ષર કદ અને વિડિયો',
         GitaLanguage.marathi => 'थीम, अक्षर आकार आणि व्हिडिओ',
         GitaLanguage.tamil => 'தீம், எழுத்து அளவு & வீடியோ',
@@ -224,6 +233,7 @@ class GitaStrings {
 
   String get homeScreenWidgetHeading => switch (lang) {
         GitaLanguage.hindi => 'होम स्क्रीन विजेट',
+        GitaLanguage.spanish => 'WIDGET DE PANTALLA DE INICIO',
         GitaLanguage.gujarati => 'હોમ સ્ક્રીન વિજેટ',
         GitaLanguage.marathi => 'होम स्क्रीन विजेट',
         GitaLanguage.tamil => 'முகப்புத் திரை விட்ஜெட்',
@@ -235,19 +245,21 @@ class GitaStrings {
       };
 
   String get howToAddWidget => switch (lang) {
-        GitaLanguage.hindi => 'होम विजेट कैसे जोड़ें',
-        GitaLanguage.gujarati => 'હોમ વિજેટ કેવી રીતે ઉમેરવું',
-        GitaLanguage.marathi => 'होम विजेट कसे जोडावे',
-        GitaLanguage.tamil => 'விட்ஜெட்டைச் சேர்ப்பது எப்படி',
-        GitaLanguage.telugu => 'హోమ్ విడ్జెట్ ఎలా జోడించాలి',
-        GitaLanguage.kannada => 'ಹೋಮ್ ವಿಜೆಟ್ ಸೇರಿಸುವುದು ಹೇಗೆ',
-        GitaLanguage.bengali => 'হোম উইজেট কীভাবে যোগ করবেন',
-        GitaLanguage.sanskrit => 'विजेट् कथं योजनीयम्',
-        GitaLanguage.english => 'How to Add Home Widget',
+        GitaLanguage.hindi => 'होम विजेट जोड़ें',
+        GitaLanguage.spanish => 'Añadir Widget de Inicio',
+        GitaLanguage.gujarati => 'હોમ વિજેટ ઉમેરો',
+        GitaLanguage.marathi => 'होम विजेट जोडा',
+        GitaLanguage.tamil => 'முகப்பு விட்ஜெட்டைச் சேர்',
+        GitaLanguage.telugu => 'హోమ్ విడ్జెట్ జోడించండి',
+        GitaLanguage.kannada => 'ಹೋಮ್ ವಿಜೆಟ್ ಸೇರಿಸಿ',
+        GitaLanguage.bengali => 'হোম উইজেট যোগ করুন',
+        GitaLanguage.sanskrit => 'मुख्यपटलविजेट् योजयतु',
+        GitaLanguage.english => 'Add Home Widget',
       };
 
   String get widgetTapNextHint => switch (lang) {
         GitaLanguage.hindi => 'अगले के लिए → दबाएँ',
+        GitaLanguage.spanish => 'Toca → para el siguiente',
         GitaLanguage.gujarati => 'આગળ માટે → દબાવો',
         GitaLanguage.marathi => 'पुढीलसाठी → दाबा',
         GitaLanguage.tamil => 'அடுத்ததற்கு → தட்டவும்',
@@ -260,6 +272,7 @@ class GitaStrings {
 
   String get readingExperienceTitle => switch (lang) {
         GitaLanguage.hindi => 'पठन अनुभव',
+        GitaLanguage.spanish => 'Experiencia de Lectura',
         GitaLanguage.gujarati => 'વાંચન અનુભવ',
         GitaLanguage.marathi => 'वाचन अनुभव',
         GitaLanguage.tamil => 'வாசிப்பு அனுபவம்',
@@ -272,6 +285,7 @@ class GitaStrings {
 
   String get atmosphereHeading => switch (lang) {
         GitaLanguage.hindi => 'वातावरण (थीम)',
+        GitaLanguage.spanish => 'TEMA VISUAL',
         GitaLanguage.gujarati => 'વાતાવરણ (થીમ)',
         GitaLanguage.marathi => 'वातावरण (थीम)',
         GitaLanguage.tamil => 'தீம் நிறம்',
@@ -284,6 +298,7 @@ class GitaStrings {
 
   String get scrollFlowHeading => switch (lang) {
         GitaLanguage.hindi => 'पठन क्रम',
+        GitaLanguage.spanish => 'MODO DE LECTURA',
         GitaLanguage.gujarati => 'વાંચન ક્રમ',
         GitaLanguage.marathi => 'वाचन क्रम',
         GitaLanguage.tamil => 'வாசிப்பு வரிசை',
@@ -296,6 +311,7 @@ class GitaStrings {
 
   String get textSizeHeading => switch (lang) {
         GitaLanguage.hindi => 'अक्षर आकार',
+        GitaLanguage.spanish => 'TAMAÑO DE TEXTO',
         GitaLanguage.gujarati => 'અક્ષરનું કદ',
         GitaLanguage.marathi => 'अक्षर आकार',
         GitaLanguage.tamil => 'எழுத்து அளவு',
@@ -308,6 +324,7 @@ class GitaStrings {
 
   String get toggleShowSanskrit => switch (lang) {
         GitaLanguage.hindi => 'मूल संस्कृत श्लोक दिखाएँ',
+        GitaLanguage.spanish => 'Mostrar Sánscrito Original',
         GitaLanguage.gujarati => 'મૂળ સંસ્કૃત શ્લોક બતાવો',
         GitaLanguage.marathi => 'मूळ संस्कृत श्लोक दाखवा',
         GitaLanguage.tamil => 'மூல சமஸ்கிருத ஸ்லோகம் காட்டு',
@@ -319,19 +336,21 @@ class GitaStrings {
       };
 
   String get toggleShowTransliteration => switch (lang) {
-        GitaLanguage.hindi => 'उच्चारण (लिप्यंतरण) दिखाएँ',
-        GitaLanguage.gujarati => 'ઉચ્ચારણ બતાવો',
-        GitaLanguage.marathi => 'उच्चार (लिप्यंतरण) दाखवा',
-        GitaLanguage.tamil => 'உச்சரிப்பு வரிகளைக் காட்டு',
-        GitaLanguage.telugu => 'ఉచ్చారణ చూపించు',
-        GitaLanguage.kannada => 'ಉಚ್ಚಾರಣೆ ತೋರಿಸಿ',
-        GitaLanguage.bengali => 'উচ্চারণ দেখান',
+        GitaLanguage.hindi => 'उच्चारण दिखाएँ',
+        GitaLanguage.spanish => 'Mostrar Pronunciación Fonética',
+        GitaLanguage.gujarati => 'ગુજરાતી લિપિમાં ઉચ્ચારણ બતાવો',
+        GitaLanguage.marathi => 'उच्चार दाखवा',
+        GitaLanguage.tamil => 'தமிழ் உச்சரிப்பு வரிகளைக் காட்டு',
+        GitaLanguage.telugu => 'తెలుగు ఉచ్చారణ చూపించు',
+        GitaLanguage.kannada => 'ಕನ್ನಡ ಉಚ್ಚಾರಣೆ ತೋರಿಸಿ',
+        GitaLanguage.bengali => 'বাংলা উচ্চারণ দেখান',
         GitaLanguage.sanskrit => 'उच्चारणं दर्शयतु',
-        GitaLanguage.english => 'Show Transliteration (Pronunciation)',
+        GitaLanguage.english => 'Show Phonetic Pronunciation',
       };
 
   String get toggleAutoPlayVideo => switch (lang) {
         GitaLanguage.hindi => 'श्लोक वीडियो पृष्ठभूमि स्वतः चलाएँ',
+        GitaLanguage.spanish => 'Reproducir Video de Fondo Automáticamente',
         GitaLanguage.gujarati => 'શ્લોક વિડિયો આપમેળે ચલાવો',
         GitaLanguage.marathi => 'श्लोक व्हिडिओ आपोआप चालवा',
         GitaLanguage.tamil => 'ஸ்லோக வீடியோ தானாக இயக்கு',
@@ -340,6 +359,237 @@ class GitaStrings {
         GitaLanguage.bengali => 'শ্লোক ভিডিও স্বয়ংক্রিয়ভাবে চালান',
         GitaLanguage.sanskrit => 'श्लोकदृश्यं स्वयमेव चालयतु',
         GitaLanguage.english => 'Auto-Play Shlok Video Backdrop',
+      };
+
+  // Language screen reactive headings (Onboarding Step 2 & LanguagePickerSheet)
+  String get chooseLanguageOnboardingTitle => switch (lang) {
+        GitaLanguage.hindi => 'अपनी पसंदीदा\nभाषा चुनें',
+        GitaLanguage.spanish => 'Elige tu idioma\npreferido',
+        GitaLanguage.gujarati => 'તમારી પસંદગીની\nભાષા પસંદ કરો',
+        GitaLanguage.marathi => 'तुमची आवडती\nभाषा निवडा',
+        GitaLanguage.tamil => 'உங்கள் விருப்பமான\nமொழியைத் தேர்ந்தெடுக்கவும்',
+        GitaLanguage.telugu => 'మీకు ఇష్టమైన\nభాషను ఎంచుకోండి',
+        GitaLanguage.kannada => 'ನಿಮ್ಮ ನೆಚ್ಚಿನ\nಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+        GitaLanguage.bengali => 'আপনার পছন্দের\nভাষা বেছে নিন',
+        GitaLanguage.sanskrit => 'स्वकीयां प्रियां\nभाषां वृणुताम्',
+        GitaLanguage.english => 'Choose your\npreferred language',
+      };
+
+  String get chooseLanguageSheetTitle => switch (lang) {
+        GitaLanguage.hindi => 'श्लोक की भाषा चुनें',
+        GitaLanguage.spanish => 'Elige el idioma del Shlok',
+        GitaLanguage.gujarati => 'શ્લોકની ભાષા પસંદ કરો',
+        GitaLanguage.marathi => 'श्लोकाची भाषा निवडा',
+        GitaLanguage.tamil => 'ஸ்லோக மொழியைத் தேர்ந்தெடுக்கவும்',
+        GitaLanguage.telugu => 'శ్లోక భాషను ఎంచుకోండి',
+        GitaLanguage.kannada => 'ಶ್ಲೋಕದ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+        GitaLanguage.bengali => 'শ্লোকের ভাষা বেছে নিন',
+        GitaLanguage.sanskrit => 'श्लोकभाषां वृणुताम्',
+        GitaLanguage.english => 'Choose Shlok Language',
+      };
+
+  String get chooseLanguageSubtitle => switch (lang) {
+        GitaLanguage.hindi =>
+          'सभी १८ अध्याय और ७०१ श्लोक अपनी भाषा में पढ़ें। कभी भी एक टैप में बदलें।',
+        GitaLanguage.spanish =>
+          'Lee los 18 capítulos y 701 shloks en tu idioma. Cámbialo cuando quieras con un toque.',
+        GitaLanguage.gujarati =>
+          'બધા ૧૮ અધ્યાય અને ૭૦૧ શ્લોક તમારી ભાષામાં વાંચો. ગમે ત્યારે એક ટૅપથી બદલો.',
+        GitaLanguage.marathi =>
+          'सर्व १८ अध्याय आणि ७०१ श्लोक तुमच्या भाषेत वाचा. कधीही एका टॅपने बदला.',
+        GitaLanguage.tamil =>
+          '18 அத்தியாயங்கள் மற்றும் 701 ஸ்லோகங்களை உங்கள் மொழியில் படியுங்கள். எப்போது வேண்டுமானாலும் மாற்றலாம்.',
+        GitaLanguage.telugu =>
+          'మొత్తం 18 అధ్యాయాలు మరియు 701 శ్లోకాలను మీ భాషలో చదవండి. ఎప్పుడైనా మార్చుకోండి.',
+        GitaLanguage.kannada =>
+          'ಎಲ್ಲಾ 18 ಅಧ್ಯಾಯಗಳು ಮತ್ತು 701 ಶ್ಲೋಕಗಳನ್ನು ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಓದಿ. ಯಾವಾಗ ಬೇಕಾದರೂ ಬದಲಿಸಿ.',
+        GitaLanguage.bengali =>
+          'সব ১৮টি অধ্যায় ও ৭০১টি শ্লোক আপনার ভাষায় পড়ুন। যেকোনো সময় এক ট্যাপে বদলান।',
+        GitaLanguage.sanskrit =>
+          'अष्टादश अध्यायान् ७०१ श्लोकान् च पठतु। यदा कदापि एकस्पर्शेन परिवर्तयतु।',
+        GitaLanguage.english =>
+          'Read all 18 chapters and 701 shloks in your preferred language. Switch anytime with one tap.',
+      };
+
+  // Primary Learning CTA & Deeper Insight Story Headings
+  String get storyAndInsightCta => switch (lang) {
+        GitaLanguage.hindi => 'सरल अर्थ व कहानी',
+        GitaLanguage.spanish => 'Historia y Sentido',
+        GitaLanguage.gujarati => 'સરળ અર્થ અને વાર્તા',
+        GitaLanguage.marathi => 'सोपा अर्थ व कथा',
+        GitaLanguage.tamil => 'எளிய பொருள் & கதை',
+        GitaLanguage.telugu => 'సరళ భావం & కథ',
+        GitaLanguage.kannada => 'ಸರಳ ಅರ್ಥ & ಕಥೆ',
+        GitaLanguage.bengali => 'সহজ অর্থ ও গল্প',
+        GitaLanguage.sanskrit => 'सरलार्थः कथा च',
+        GitaLanguage.english => 'Story & Insight',
+      };
+
+  String get inSimpleWordsHeading => switch (lang) {
+        GitaLanguage.hindi => 'सरल शब्दों में',
+        GitaLanguage.spanish => 'EN PALABRAS SIMPLES',
+        GitaLanguage.gujarati => 'સરળ શબ્દોમાં',
+        GitaLanguage.marathi => 'सोप्या शब्दांत',
+        GitaLanguage.tamil => 'எளிய தமிழில்',
+        GitaLanguage.telugu => 'సరళమైన మాటలలో',
+        GitaLanguage.kannada => 'ಸರಳ ಮಾತುಗಳಲ್ಲಿ',
+        GitaLanguage.bengali => 'সহজ কথায়',
+        GitaLanguage.sanskrit => 'सरलशब्दैः',
+        GitaLanguage.english => 'IN SIMPLE WORDS',
+      };
+
+  String get shortStoryHeading => switch (lang) {
+        GitaLanguage.hindi => 'कहानी',
+        GitaLanguage.spanish => 'LA HISTORIA',
+        GitaLanguage.gujarati => 'વાર્તા',
+        GitaLanguage.marathi => 'कथा',
+        GitaLanguage.tamil => 'கதை',
+        GitaLanguage.telugu => 'కథ',
+        GitaLanguage.kannada => 'ಕಥೆ',
+        GitaLanguage.bengali => 'গল্প',
+        GitaLanguage.sanskrit => 'कथा',
+        GitaLanguage.english => 'THE STORY',
+      };
+
+  String get dailyTakeawayHeading => switch (lang) {
+        GitaLanguage.hindi => 'आज की सीख',
+        GitaLanguage.spanish => 'ENSEÑANZA PARA HOY',
+        GitaLanguage.gujarati => 'આજની શીખ',
+        GitaLanguage.marathi => 'आजची शिकवण',
+        GitaLanguage.tamil => 'இன்றைய சிந்தனை',
+        GitaLanguage.telugu => 'నేటి సందేశం',
+        GitaLanguage.kannada => 'ಇಂದಿನ ಸಂದೇಶ',
+        GitaLanguage.bengali => 'আজকের শিক্ষা',
+        GitaLanguage.sanskrit => 'अद्यतनः बोधः',
+        GitaLanguage.english => 'TODAY’S TAKEAWAY',
+      };
+
+  String get keyShlokLegend => switch (lang) {
+        GitaLanguage.hindi => 'प्रमुख श्लोक',
+        GitaLanguage.spanish => 'Shlok clave',
+        GitaLanguage.gujarati => 'મુખ્ય શ્લોક',
+        GitaLanguage.marathi => 'महत्त्वाचा श्लोक',
+        GitaLanguage.tamil => 'முக்கிய ஸ்லோகம்',
+        GitaLanguage.telugu => 'ముఖ్య శ్లోకం',
+        GitaLanguage.kannada => 'ಮುಖ್ಯ ಶ್ಲೋಕ',
+        GitaLanguage.bengali => 'প্রধান শ্লোক',
+        GitaLanguage.sanskrit => 'प्रमुखश्लोकः',
+        GitaLanguage.english => 'Key shlok',
+      };
+
+  // On-Device Daily Reminder
+  String get dailyReminderHeading => switch (lang) {
+        GitaLanguage.hindi => 'दैनिक स्मारक (रिमाइंडर)',
+        GitaLanguage.spanish => 'RECORDATORIO DIARIO',
+        GitaLanguage.gujarati => 'દૈનિક રિમાઇન્ડર',
+        GitaLanguage.marathi => 'दैनिक आठवण',
+        GitaLanguage.tamil => 'தினசரி நினைவூட்டல்',
+        GitaLanguage.telugu => 'రోజువారీ రిమైండర్',
+        GitaLanguage.kannada => 'ದೈನಂದಿನ ಜ್ಞಾಪನೆ',
+        GitaLanguage.bengali => 'দৈনিক রিমাইন্ডার',
+        GitaLanguage.sanskrit => 'दैनिकस्मरणम्',
+        GitaLanguage.english => 'DAILY REMINDER',
+      };
+
+  String get dailyReminderTitle => switch (lang) {
+        GitaLanguage.hindi => 'प्रतिदिन श्लोक अधिसूचना',
+        GitaLanguage.spanish => 'Notificación diaria de Shlok',
+        GitaLanguage.gujarati => 'રોજિંદા શ્લોક નોટિફિકેશન',
+        GitaLanguage.marathi => 'दररोज श्लोक सूचना',
+        GitaLanguage.tamil => 'தினசரி ஸ்லோக அறிவிப்பு',
+        GitaLanguage.telugu => 'రోజువారీ శ్లోక నోటిఫికేషన్',
+        GitaLanguage.kannada => 'ದೈನಂದಿನ ಶ್ಲೋಕ ಅಧಿಸೂಚನೆ',
+        GitaLanguage.bengali => 'প্রতিদিনের শ্লোক নোটিফিকেশন',
+        GitaLanguage.sanskrit => 'प्रतिदिनश्लोकसूचना',
+        GitaLanguage.english => 'Daily Shlok Notification',
+      };
+
+  String get reminderTimeLabel => switch (lang) {
+        GitaLanguage.hindi => 'रिमाइंडर का समय',
+        GitaLanguage.spanish => 'Hora del recordatorio',
+        GitaLanguage.gujarati => 'રિમાઇન્ડરનો સમય',
+        GitaLanguage.marathi => 'आठवणीची वेळ',
+        GitaLanguage.tamil => 'நினைவூட்டல் நேரம்',
+        GitaLanguage.telugu => 'రిమైండర్ సమయం',
+        GitaLanguage.kannada => 'ಜ್ಞಾಪನೆಯ ಸಮಯ',
+        GitaLanguage.bengali => 'রিমাইন্ডারের সময়',
+        GitaLanguage.sanskrit => 'स्मरणसमयः',
+        GitaLanguage.english => 'Reminder Time',
+      };
+
+  String get reminderNotificationTitle => switch (lang) {
+        GitaLanguage.hindi => 'ॐ आज का गीता श्लोक आपकी प्रतीक्षा में है',
+        GitaLanguage.spanish => 'ॐ Tu shlok diario te espera',
+        GitaLanguage.gujarati => 'ॐ આજનો ગીતા શ્લોક તમારી રાહ જોઈ રહ્યો છે',
+        GitaLanguage.marathi => 'ॐ आजचा गीता श्लोक तुमची वाट पाहत आहे',
+        GitaLanguage.tamil => 'ॐ இன்றைய கீதை ஸ்லோகம் உங்களுக்காகக் காத்திருக்கிறது',
+        GitaLanguage.telugu => 'ॐ నేటి గీతా శ్లోకం మీ కోసం వేచి ఉంది',
+        GitaLanguage.kannada => 'ॐ ಇಂದಿನ ಗೀತಾ ಶ್ಲೋಕ ನಿಮಗಾಗಿ ಕಾಯುತ್ತಿದೆ',
+        GitaLanguage.bengali => 'ॐ আজকের গীতা শ্লোক আপনার অপেক্ষায়',
+        GitaLanguage.sanskrit => 'ॐ अद्यतनः गीताश्लोकः भवन्तं प्रतीक्षते',
+        GitaLanguage.english => 'ॐ Your daily Gita shlok is waiting',
+      };
+
+  String get reminderNotificationBody => switch (lang) {
+        GitaLanguage.hindi => 'एक शांत मिनट निकालें, एक श्लोक पढ़ें और अपनी दैनिक साधना जारी रखें।',
+        GitaLanguage.spanish => 'Toma un minuto de calma, lee un shlok con Krishna y mantén tu racha.',
+        GitaLanguage.gujarati => 'એક શાંત મિનિટ કાઢો, એક શ્લોક વાંચો અને તમારો દૈનિક ક્રમ જાળવી રાખો.',
+        GitaLanguage.marathi => 'एक शांत मिनिट काढा, एक श्लोक वाचा आणि तुमचे सातत्य टिकवा.',
+        GitaLanguage.tamil => 'ஒரு நிமிடம் அமைதியாக ஒரு ஸ்லோகம் படித்து உங்கள் தொடர்ச்சியைக் காத்திடுங்கள்.',
+        GitaLanguage.telugu => 'ఒక నిమిషం ప్రశాంతంగా ఒక శ్లోకం చదివి మీ రోజువారీ క్రమాన్ని కొనసాగించండి.',
+        GitaLanguage.kannada => 'ಒಂದು ನಿಮಿಷ ಶಾಂತವಾಗಿ ಒಂದು ಶ್ಲೋಕ ಓದಿ ನಿಮ್ಮ ದೈನಂದಿನ ಅಭ್ಯಾಸ ಮುಂದುವರಿಸಿ.',
+        GitaLanguage.bengali => 'এক মিনিট শান্ত হয়ে একটি শ্লোক পড়ুন এবং আপনার দৈনিক ধারা বজায় রাখুন।',
+        GitaLanguage.sanskrit => 'एकं शान्तक्षणं स्वीकृत्य श्लोकं पठतु, दैनिकनियमं च रक्षतु।',
+        GitaLanguage.english => 'Take one calm minute to read today’s shlok and keep your streak glowing.',
+      };
+
+  String get reminderPermissionDeniedHint => switch (lang) {
+        GitaLanguage.hindi =>
+          'फ़ोन की सिस्टम सेटिंग्स में अधिसूचना बंद है। दैनिक रिमाइंडर चालू करने के लिए सेटिंग्स में gita के लिए अनुमति दें।',
+        GitaLanguage.spanish =>
+          'Las notificaciones están desactivadas en los ajustes del teléfono. Actívalas para gita en Ajustes.',
+        GitaLanguage.gujarati =>
+          'ફોનની સિસ્ટમ સેટિંગ્સમાં નોટિફિકેશન બંધ છે. રિમાઇન્ડર ચાલુ કરવા સેટિંગ્સમાં gita ને મંજૂરી આપો.',
+        GitaLanguage.marathi =>
+          'फोनच्या सिस्टम सेटिंग्जमध्ये सूचना बंद आहेत. आठवण चालू करण्यासाठी सेटिंग्जमध्ये gita ला परवानगी द्या.',
+        GitaLanguage.tamil =>
+          'தொலைபேசி அமைப்புகளில் அறிவிப்புகள் முடக்கப்பட்டுள்ளன. நினைவூட்டலை இயக்க அமைப்புகளில் அனுமதிக்கவும்.',
+        GitaLanguage.telugu =>
+          'ఫోన్ సెట్టింగ్‌లలో నోటిఫికేషన్‌లు ఆఫ్‌లో ఉన్నాయి. రిమైండర్ కోసం సెట్టింగ్‌లలో gita కు అనుమతి ఇవ్వండి.',
+        GitaLanguage.kannada =>
+          'ಫೋನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅಧಿಸೂಚನೆಗಳನ್ನು ಆಫ್ ಮಾಡಲಾಗಿದೆ. ಜ್ಞಾಪನೆಗಾಗಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ gita ಗೆ ಅನುಮತಿಸಿ.',
+        GitaLanguage.bengali =>
+          'ফোনের সিস্টেম সেটিংসে নোটিফিকেশন বন্ধ আছে। রিমাইন্ডার চালু করতে সেটিংসে gita-কে অনুমতি দিন।',
+        GitaLanguage.sanskrit =>
+          'दूरभाषव्यवस्थायां सूचनाः निष्क्रियाः सन्ति। स्मरणाय व्यवस्थायां gita-अनुमतिं ददातु।',
+        GitaLanguage.english =>
+          'Notifications are turned off in your phone settings. Enable notifications for gita in system Settings.',
+      };
+
+  String shareInsightHeader(String shlokId) => switch (lang) {
+        GitaLanguage.hindi => '✨ गीता श्लोक $shlokId से आज की सीख:',
+        GitaLanguage.spanish => '✨ Lo que nos enseña el Shlok $shlokId hoy:',
+        GitaLanguage.gujarati => '✨ ગીતા શ્લોક $shlokId માંથી આજની શીખ:',
+        GitaLanguage.marathi => '✨ गीता श्लोक $shlokId मधून आजची शिकवण:',
+        GitaLanguage.tamil => '✨ கீதை ஸ்லோகம் $shlokId தரும் இன்றைய சிந்தனை:',
+        GitaLanguage.telugu => '✨ గీతా శ్లోకం $shlokId నుండి నేటి సందేశం:',
+        GitaLanguage.kannada => '✨ ಗೀತಾ ಶ್ಲೋಕ $shlokId ಇಂದಿನ ಸಂದೇಶ:',
+        GitaLanguage.bengali => '✨ গীতা শ্লোক $shlokId থেকে আজকের শিক্ষা:',
+        GitaLanguage.sanskrit => '✨ गीताश्लोकात् $shlokId अद्यतनः बोधः:',
+        GitaLanguage.english => '✨ Deeper Insight · BG $shlokId',
+      };
+
+  String get shareReadStoryCta => switch (lang) {
+        GitaLanguage.hindi => 'gita ऐप पर पूरी कहानी और सरल अर्थ पढ़ें:',
+        GitaLanguage.spanish => 'Lee la historia completa en la app gita:',
+        GitaLanguage.gujarati => 'gita એપ પર આખી વાર્તા અને સરળ અર્થ વાંચો:',
+        GitaLanguage.marathi => 'gita अ‍ॅपवर पूर्ण कथा आणि सोपा अर्थ वाचा:',
+        GitaLanguage.tamil => 'முழு கதையையும் gita செயலியில் படியுங்கள்:',
+        GitaLanguage.telugu => 'పూర్తి కథను gita యాప్‌లో చదవండి:',
+        GitaLanguage.kannada => 'ಸಂಪೂರ್ಣ ಕಥೆಯನ್ನು gita ಆ್ಯಪ್‌ನಲ್ಲಿ ಓದಿ:',
+        GitaLanguage.bengali => 'পুরো গল্পটি পড়ুন gita অ্যাপে:',
+        GitaLanguage.sanskrit => 'सम्पूर्णां कथां gita-आप् मध्ये पठतु:',
+        GitaLanguage.english => 'Read the full story on gita:',
       };
 
   static GitaStrings of(GitaLanguage lang) {
@@ -382,7 +632,7 @@ class GitaStrings {
           searchHint: 'श्लोक खोजें (जैसे 2.47, कर्म, धर्म)...',
           noSavedShloks: 'अभी कोई सहेजा गया श्लोक नहीं है',
           noSavedShloksHint:
-              'किसी भी श्लोक के दाईं ओर सहेजें दबाएँ या श्लोक पर डबल-टैप करें।',
+              'किसी भी श्लोक पर बुकमार्क आइकन दबाएँ या श्लोक पर डबल-टैप करके यहाँ सहेजें।',
           widgetInviteTitle: 'होम स्क्रीन पर गीता श्लोक रखें',
           widgetInviteSubtitle: '10 सेकंड में दैनिक विजेट जोड़ें।',
           widgetInviteAction: 'जोड़ें',
@@ -441,7 +691,7 @@ class GitaStrings {
           searchHint: 'શ્લોક શોધો (દા.ત. 2.47, કર્મ, ધર્મ)...',
           noSavedShloks: 'હજુ સુધી કોઈ શ્લોક સાચવ્યો નથી',
           noSavedShloksHint:
-              'કોઈપણ શ્લોકની જમણી બાજુ સાચવો દબાવો અથવા શ્લોક પર ડબલ-ટૅપ કરો.',
+              'કોઈપણ શ્લોક પર બુકમાર્ક આઇકન દબાવો અથવા શ્લોક પર ડબલ-ટૅપ કરીને અહીં સાચવો.',
           widgetInviteTitle: 'હોમ સ્ક્રીન પર શ્લોક રાખો',
           widgetInviteSubtitle: '10 સેકન્ડમાં દૈનિક વિજેટ ઉમેરો.',
           widgetInviteAction: 'ઉમેરો',
@@ -500,7 +750,7 @@ class GitaStrings {
           searchHint: 'श्लोक शोधा (उदा. 2.47, कर्म, धर्म)...',
           noSavedShloks: 'अद्याप कोणतेही श्लोक जतन केलेले नाहीत',
           noSavedShloksHint:
-              'कोणत्याही श्लोकाच्या उजव्या बाजूला जतन करा दाबा किंवा श्लोकावर डबल-टॅप करा.',
+              'कोणत्याही श्लोकावरील बुकमार्क चिन्ह दाबा किंवा श्लोकावर डबल-टॅप करून येथे जतन करा.',
           widgetInviteTitle: 'होम स्क्रीनवर गीता श्लोक ठेवा',
           widgetInviteSubtitle: '१० सेकंदात दैनिक विजेट जोडा.',
           widgetInviteAction: 'जोडा',
@@ -559,7 +809,7 @@ class GitaStrings {
           searchHint: 'ஸ்லோகம் தேடுக (எ.கா. 2.47, கர்மம்)...',
           noSavedShloks: 'சேமித்த ஸ்லோகங்கள் இன்னும் இல்லை',
           noSavedShloksHint:
-              'வலதுபுறம் உள்ள சேமி பொத்தானை அழுத்தவும் அல்லது ஸ்லோகத்தை இருமுறை தட்டவும்.',
+              'எந்த ஸ்லோகத்திலும் சேமி பொத்தானைத் தட்டவும் அல்லது ஸ்லோகத்தை இருமுறை தட்டவும்.',
           widgetInviteTitle: 'முகப்புத் திரையில் ஸ்லோகம் வைக்கவும்',
           widgetInviteSubtitle: '10 விநாடிகளில் விட்ஜெட்டைச் சேர்க்கவும்.',
           widgetInviteAction: 'சேர்',
@@ -618,7 +868,7 @@ class GitaStrings {
           searchHint: 'శ్లోకం వెతకండి (ఉదా. 2.47, కర్మ)...',
           noSavedShloks: 'ఇంకా ఏ శ్లోకాలు సేవ్ చేయలేదు',
           noSavedShloksHint:
-              'కుడివైపు సేవ్ బటన్ నొక్కండి లేదా శ్లోకంపై డబుల్-ట్యాప్ చేయండి.',
+              'ఏదైనా శ్లోకంపై సేవ్ చిహ్నాన్ని నొక్కండి లేదా శ్లోకంపై డబుల్-ట్యాప్ చేయండి.',
           widgetInviteTitle: 'హోమ్ స్క్రీన్‌పై శ్లోకం ఉంచండి',
           widgetInviteSubtitle: '10 సెకన్లలో రోజువారీ విడ్జెట్ జోడించండి.',
           widgetInviteAction: 'జోడించు',
@@ -677,7 +927,7 @@ class GitaStrings {
           searchHint: 'ಶ್ಲೋಕ ಹುಡುಕಿ (ಉದಾ. 2.47, ಕರ್ಮ)...',
           noSavedShloks: 'ಇನ್ನೂ ಯಾವುದೇ ಶ್ಲೋಕ ಉಳಿಸಿಲ್ಲ',
           noSavedShloksHint:
-              'ಬಲಭಾಗದ ಉಳಿಸಿ ಒತ್ತಿರಿ ಅಥವಾ ಶ್ಲೋಕದ ಮೇಲೆ ಡಬಲ್-ಟ್ಯಾಪ್ ಮಾಡಿ.',
+              'ಯಾವುದೇ ಶ್ಲೋಕದ ಉಳಿಸಿ ಚಿಹ್ನೆಯನ್ನು ಒತ್ತಿರಿ ಅಥವಾ ಶ್ಲೋಕದ ಮೇಲೆ ಡಬಲ್-ಟ್ಯಾಪ್ ಮಾಡಿ.',
           widgetInviteTitle: 'ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಶ್ಲೋಕ ಇರಿಸಿ',
           widgetInviteSubtitle: '10 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ದೈನಂದಿನ ವಿಜೆಟ್ ಸೇರಿಸಿ.',
           widgetInviteAction: 'ಸೇರಿಸಿ',
@@ -736,7 +986,7 @@ class GitaStrings {
           searchHint: 'শ্লোক খুঁজুন (যেমন 2.47, কর্ম, ধর্ম)...',
           noSavedShloks: 'এখনও কোনো শ্লোক সংরক্ষিত নেই',
           noSavedShloksHint:
-              'ডানদিকের সংরক্ষণ বোতামে ট্যাপ করুন বা শ্লোকে ডাবল-ট্যাপ করুন।',
+              'যেকোনো শ্লোকে সংরক্ষণ আইকনে ট্যাপ করুন অথবা শ্লোকে ডাবল-ট্যাপ করুন।',
           widgetInviteTitle: 'হোম স্ক্রিনে গীতার শ্লোক রাখুন',
           widgetInviteSubtitle: '১০ সেকেন্ডে দৈনিক উইজেট যোগ করুন।',
           widgetInviteAction: 'যোগ করুন',
@@ -795,7 +1045,7 @@ class GitaStrings {
           searchHint: 'श्लोकम् अन्विष्यताम् (यथा 2.47, कर्म, धर्मः)...',
           noSavedShloks: 'अद्यावधि कोऽपि श्लोकः न सङ्गृहीतः',
           noSavedShloksHint:
-              'दक्षिणभागे सङ्ग्रहं नुदतु अथवा श्लोकं द्विवारं स्पृशतु।',
+              'कस्मिंश्चित् श्लोके सङ्ग्रहचिह्नं नुदतु अथवा श्लोकं द्विवारं स्पृशतु।',
           widgetInviteTitle: 'मुख्यपटले गीताश्लोकं स्थापयतु',
           widgetInviteSubtitle: 'दशसु क्षणेषु विजेट् योजयतु।',
           widgetInviteAction: 'योजयतु',
@@ -815,6 +1065,65 @@ class GitaStrings {
           shareAsText: 'पाठं वितरतु',
           copyText: 'प्रतिलिपिः',
           videoComingSoon: 'अस्य श्लोकस्य दृश्यं शीघ्रम् आगमिष्यति',
+        );
+      case GitaLanguage.spanish:
+        return const GitaStrings(
+          lang: GitaLanguage.spanish,
+          navShlok: 'Shlok',
+          navChapters: 'Capítulos',
+          navSaved: 'Guardados',
+          navSettings: 'Widget',
+          sanctuaryTitle: 'Guardados',
+          settingsTitle: 'Ajustes',
+          actionSave: 'Guardar',
+          actionSaved: 'Guardado',
+          actionTag: 'Etiqueta',
+          actionReadDeeply: 'Sentido',
+          actionWatch: 'Ver',
+          actionShare: 'Compartir',
+          swipeHint: 'Desliza hacia arriba para el siguiente shlok',
+          nextShlok: 'Siguiente Shlok',
+          prevShlok: 'Anterior',
+          tabMeaning: 'Sentido',
+          tabSanskrit: 'Sánscrito',
+          tabCompare: 'Comparar',
+          deeperInsight: 'Enseñanza Profunda',
+          chapterContext: 'Resumen del Capítulo',
+          dailyStreak: 'Racha Diaria',
+          daysStreakSuffix: 'días seguidos',
+          bestStreak: 'Mejor Racha',
+          totalDays: 'Días Totales',
+          readToday: 'Leídos Hoy',
+          savedShloksTitle: 'Shloks Guardados',
+          todaysShlok: 'Shlok de Hoy',
+          allTags: 'Todos',
+          shloksCountSuffix: 'shloks',
+          exploredPrefix: '',
+          exploredMiddle: ' de ',
+          exploredSuffix: ' shloks leídos',
+          searchHint: 'Buscar shlok (ej. 2.47, karma, धर्म)...',
+          noSavedShloks: 'Aún no hay shloks guardados',
+          noSavedShloksHint:
+              'Toca el icono de guardar en cualquier shlok, o haz doble toque en el verso para guardarlo aquí.',
+          widgetInviteTitle: 'Lleva un shlok en tu Pantalla de Inicio',
+          widgetInviteSubtitle: 'Añade el widget con tu racha en 10 segundos.',
+          widgetInviteAction: 'Añadir',
+          onboardingContinue: 'Continuar',
+          onboardingBegin: 'Comenzar a Leer',
+          onboardingRhythmTitle: '¿Cómo te gustaría\nleer el Gita?',
+          onboardingRhythmSubtitle:
+              'Desliza hacia arriba para avanzar, haz doble toque para guardar o añade el widget de inicio.',
+          onboardingDiscoveryTitle: 'Flujo de Descubrimiento (Recomendado)',
+          onboardingDiscoveryDesc:
+              'Empieza con los shloks más esenciales como BG 2.47 y descubre sabiduría nueva cada día.',
+          onboardingSequentialTitle: 'Viaje Secuencial (1.1 → 18.78)',
+          onboardingSequentialDesc:
+              'Lee capítulo por capítulo desde el Capítulo 1 hasta el 18 siguiendo toda la obra.',
+          shareCardTitle: 'Compartir Shlok',
+          shareAsImage: 'Compartir Imagen',
+          shareAsText: 'Compartir Texto',
+          copyText: 'Copiar',
+          videoComingSoon: 'Video personalizado próximamente · Vista previa',
         );
       case GitaLanguage.english:
         return const GitaStrings(
@@ -854,7 +1163,7 @@ class GitaStrings {
           searchHint: 'Search shlok (e.g. 2.47, karma, धर्म)...',
           noSavedShloks: 'No saved shloks yet',
           noSavedShloksHint:
-              'Tap Save on the right side of any shlok — or double-tap the verse — to keep it here.',
+              'Tap the bookmark icon on any shlok, or double-tap a verse to save it here.',
           widgetInviteTitle: 'Keep a shlok on your Home Screen',
           widgetInviteSubtitle: 'Add the daily widget in 10 seconds.',
           widgetInviteAction: 'Add',

@@ -26,6 +26,13 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     _lastExternalJumpRevision = widget.controller.externalJumpRevision;
     widget.controller.addListener(_onExternalJumpCheck);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          widget.controller.promptNotificationOnFirstLoginIfNeeded();
+        }
+      });
+    });
   }
 
   @override

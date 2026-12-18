@@ -19,6 +19,8 @@ private let kKeyAccentHex = "gita_widget_accent_hex"
 private let kKeyTextHex = "gita_widget_text_hex"
 private let kKeyQueueJson = "gita_widget_queue_json"
 private let kKeyQueueIndex = "gita_widget_queue_index"
+private let kKeyStreakCount = "gita_streak_count"
+private let kKeyReadTodayDone = "gita_read_today_done"
 
 struct WidgetShlokModel: Codable, Hashable {
     let id: String
@@ -56,6 +58,20 @@ enum GitaWidgetStore {
             accentHex: defaults?.string(forKey: kKeyAccentHex) ?? "#E6C184",
             textHex: defaults?.string(forKey: kKeyTextHex) ?? "#F2F6F2"
         )
+    }
+
+    static func loadStreakCount() -> Int {
+        let defaults = UserDefaults(suiteName: kGitaAppGroupId)
+        let raw = defaults?.integer(forKey: kKeyStreakCount) ?? 1
+        return max(1, raw)
+    }
+
+    static func loadReadTodayDone() -> Bool {
+        let defaults = UserDefaults(suiteName: kGitaAppGroupId)
+        if let val = defaults?.object(forKey: kKeyReadTodayDone) as? Bool {
+            return val
+        }
+        return true
     }
 
     static func loadActiveShlok() -> WidgetShlokModel {
@@ -121,18 +137,28 @@ struct GitaShlokEntry: TimelineEntry {
     let date: Date
     let shlok: WidgetShlokModel
     let theme: WidgetThemeColors
+    let streakCount: Int
+    let readTodayDone: Bool
 }
 
 struct GitaShlokProvider: TimelineProvider {
     func placeholder(in context: Context) -> GitaShlokEntry {
-        GitaShlokEntry(date: Date(), shlok: GitaWidgetStore.sample, theme: GitaWidgetStore.loadTheme())
+        GitaShlokEntry(
+            date: Date(),
+            shlok: GitaWidgetStore.sample,
+            theme: GitaWidgetStore.loadTheme(),
+            streakCount: 1,
+            readTodayDone: true
+        )
     }
 
     func getSnapshot(in context: Context, completion: @escaping (GitaShlokEntry) -> Void) {
         completion(GitaShlokEntry(
             date: Date(),
             shlok: GitaWidgetStore.loadActiveShlok(),
-            theme: GitaWidgetStore.loadTheme()
+            theme: GitaWidgetStore.loadTheme(),
+            streakCount: GitaWidgetStore.loadStreakCount(),
+            readTodayDone: GitaWidgetStore.loadReadTodayDone()
         ))
     }
 
@@ -140,10 +166,58 @@ struct GitaShlokProvider: TimelineProvider {
         let entry = GitaShlokEntry(
             date: Date(),
             shlok: GitaWidgetStore.loadActiveShlok(),
-            theme: GitaWidgetStore.loadTheme()
+            theme: GitaWidgetStore.loadTheme(),
+            streakCount: GitaWidgetStore.loadStreakCount(),
+            readTodayDone: GitaWidgetStore.loadReadTodayDone()
         )
         let nextRefresh = Calendar.current.date(byAdding: .hour, value: 2, to: Date()) ?? Date()
         completion(Timeline(entries: [entry], policy: .after(nextRefresh)))
+    }
+}
+
+// MARK: - ReusableMascot & Streak Subviews
+
+private struct MascotHaloView: View {
+    let size: CGFloat
+    let accent: Color
+
+    var body: some View {
+        Image("LittleKrishnaMascot")
+            .resizable()
+            .scaledToFit()
+            .padding(size * 0.08)
+            .frame(width: size, height: size)
+            .background(accent.opacity(0.16))
+            .clipShape(Circle())
+            .overlay(
+                Circle()
+                    .stroke(accent.opacity(0.38), lineWidth: 1)
+            )
+    }
+}
+
+private struct StreakBadgeView: View {
+    let streak: Int
+    let compact: Bool
+
+    var body: some View {
+        let flameColor = Color(hex: "#F59E0B")
+        HStack(spacing: 3) {
+            Image(systemName: "flame.fill")
+                .font(.system(size: compact ? 10 : 11, weight: .bold))
+                .foregroundColor(flameColor)
+            Text("\(streak)")
+                .font(.system(size: compact ? 11 : 12, weight: .heavy))
+                .foregroundColor(Color(hex: "#FDE68A"))
+        }
+        .padding(.horizontal, compact ? 7 : 9)
+        .padding(.vertical, compact ? 3.5 : 4.5)
+        .background(flameColor.opacity(0.20))
+        .clipShape(Capsule())
+        .overlay(
+            Capsule()
+                .stroke(flameColor.opacity(0.45), lineWidth: 0.9)
+        )
     }
 }
 
@@ -163,8 +237,12 @@ struct GitaShlokWidgetView: View {
             switch family {
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("ॐ BG \(entry.shlok.id)")
-                        .font(.system(size: 11, weight: .bold))
+                    HStack(spacing: 5) {
+                        Image(systemName: "flame.fill")
+                            .font(.system(size: 10, weight: .bold))
+                        Text("\(entry.streakCount) · BG \(entry.shlok.id)")
+                            .font(.system(size: 11, weight: .bold))
+                    }
                     Text(entry.shlok.translation)
                         .font(.system(size: 12))
                         .lineLimit(3)
@@ -172,28 +250,19 @@ struct GitaShlokWidgetView: View {
                 .widgetURL(deepLink)
 
             case .systemSmall:
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text("ॐ BG \(entry.shlok.id)")
-                            .font(.system(size: 10.5, weight: .heavy))
-                            .foregroundColor(accent)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 3)
-                            .background(accent.opacity(0.18))
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-
-                        Spacer(minLength: 4)
-
+                VStack(alignment: .leading, spacing: 7) {
+                    HStack(spacing: 6) {
+                        MascotHaloView(size: 32, accent: accent)
+                        StreakBadgeView(streak: entry.streakCount, compact: true)
+                        Spacer(minLength: 2)
                         if #available(iOS 17.0, *) {
                             Button(intent: NextShlokIntent()) {
                                 Image(systemName: "arrow.right")
-                                    .font(.system(size: 11, weight: .bold))
+                                    .font(.system(size: 10.5, weight: .bold))
                                     .foregroundColor(accent)
                                     .frame(width: 24, height: 24)
                                     .background(accent.opacity(0.18))
-                                    .clipShape(RoundedRectangle(cornerRadius: 7))
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
                             }
                             .buttonStyle(.plain)
                         }
@@ -203,13 +272,13 @@ struct GitaShlokWidgetView: View {
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundColor(textPrimary)
                         .lineSpacing(2)
-                        .lineLimit(5)
+                        .lineLimit(4)
 
                     Spacer(minLength: 0)
 
-                    Text("Bhagavad Gita")
-                        .font(.system(size: 9.5, weight: .medium))
-                        .foregroundColor(textPrimary.opacity(0.55))
+                    Text("BG \(entry.shlok.id)")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(accent.opacity(0.88))
                         .lineLimit(1)
                 }
                 .padding(2)
@@ -218,20 +287,21 @@ struct GitaShlokWidgetView: View {
 
             default:
                 // Medium & Large Home Screen Widget
-                VStack(alignment: .leading, spacing: family == .systemLarge ? 12 : 7) {
+                VStack(alignment: .leading, spacing: family == .systemLarge ? 12 : 8) {
                     HStack(spacing: 8) {
-                        Text("ॐ  BG \(entry.shlok.id)")
+                        MascotHaloView(
+                            size: family == .systemLarge ? 42 : 36,
+                            accent: accent
+                        )
+                        StreakBadgeView(streak: entry.streakCount, compact: false)
+
+                        Text("BG \(entry.shlok.id)")
                             .font(.system(size: 11, weight: .heavy))
                             .foregroundColor(accent)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
-                            .background(accent.opacity(0.18))
-                            .clipShape(RoundedRectangle(cornerRadius: 9))
-
-                        Text(entry.shlok.chapter_title)
-                            .font(.system(size: 11.5, weight: .semibold))
-                            .foregroundColor(textPrimary.opacity(0.65))
-                            .lineLimit(1)
+                            .background(accent.opacity(0.16))
+                            .clipShape(Capsule())
 
                         Spacer(minLength: 4)
 
@@ -248,11 +318,11 @@ struct GitaShlokWidgetView: View {
                         }
                     }
 
-                    if !entry.shlok.sanskrit.isEmpty {
+                    if family == .systemLarge && !entry.shlok.sanskrit.isEmpty {
                         Text(entry.shlok.sanskrit)
-                            .font(.system(size: family == .systemLarge ? 15 : 12.5, weight: .semibold))
+                            .font(.system(size: 15, weight: .semibold))
                             .foregroundColor(accent.opacity(0.92))
-                            .lineLimit(family == .systemLarge ? 4 : 1)
+                            .lineLimit(4)
                     }
 
                     Text(entry.shlok.translation)
@@ -264,13 +334,15 @@ struct GitaShlokWidgetView: View {
                     Spacer(minLength: 0)
 
                     HStack {
-                        Text("Bhagavad Gita")
-                            .font(.system(size: 10.5, weight: .medium))
-                            .foregroundColor(textPrimary.opacity(0.55))
+                        Text(entry.shlok.chapter_title)
+                            .font(.system(size: 10.5, weight: .semibold))
+                            .foregroundColor(textPrimary.opacity(0.58))
+                            .lineLimit(1)
                         Spacer()
                         Text(entry.shlok.speaker)
                             .font(.system(size: 10.5, weight: .semibold))
                             .foregroundColor(accent.opacity(0.85))
+                            .lineLimit(1)
                     }
                 }
                 .padding(3)
@@ -301,8 +373,8 @@ struct GitaShlokWidget: Widget {
         StaticConfiguration(kind: kind, provider: GitaShlokProvider()) { entry in
             GitaShlokWidgetView(entry: entry)
         }
-        .configurationDisplayName("Bhagavad Gita Shlok")
-        .description("Display one Bhagavad Gita shlok at a time on your Home or Lock Screen.")
+        .configurationDisplayName("Bhagavad Gita Streak & Shlok")
+        .description("Keep your daily Gita streak alive with Little Krishna and one shlok at a time.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
     }
 }

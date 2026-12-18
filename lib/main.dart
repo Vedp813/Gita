@@ -54,7 +54,7 @@ class _BhagavadGitaAppState extends State<BhagavadGitaApp>
       builder: (context, _) {
         final palette = _controller.palette;
         return MaterialApp(
-          title: 'Bhagavad Gita',
+          title: 'gita',
           debugShowCheckedModeBanner: false,
           theme: GitaThemes.materialTheme(palette),
           builder: (context, child) {
@@ -109,12 +109,12 @@ class _LoadingView extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              'Bhagavad Gita',
+              'gita',
               style: TextStyle(
                 color: text,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 1.2,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.4,
               ),
             ),
           ],

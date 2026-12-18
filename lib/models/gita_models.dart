@@ -2,6 +2,7 @@
 enum GitaLanguage {
   english('en', 'English', 'English', 'EN', isBundledInCore: true),
   hindi('hi', 'हिन्दी', 'Hindi', 'हिं', isBundledInCore: true),
+  spanish('es', 'Español', 'Spanish', 'ES'),
   gujarati('gu', 'ગુજરાતી', 'Gujarati', 'ગુજ'),
   marathi('mr', 'मराठी', 'Marathi', 'मरा'),
   sanskrit('sa', 'संस्कृतम्', 'Sanskrit', 'संस्कृ', isBundledInCore: true),
@@ -93,61 +94,6 @@ enum GitaThemePreset {
       (t) => t.id == id,
       orElse: () => GitaThemePreset.vrindavanDawn,
     );
-  }
-}
-
-/// Optional one-tap reflection tags for organizing bookmarked shloks without folders.
-enum BookmarkTag {
-  peace('peace', 'Peace', 'शांति'),
-  strength('strength', 'Strength', 'शक्ति'),
-  clarity('clarity', 'Clarity', 'स्पष्टता'),
-  devotion('devotion', 'Devotion', 'भक्ति'),
-  daily('daily', 'Daily', 'दैनिक');
-
-  const BookmarkTag(this.id, this.label, this.hindiLabel);
-  final String id;
-  final String label;
-  final String hindiLabel;
-
-  String displayLabel(GitaLanguage lang) {
-    return switch ((this, lang)) {
-      (_, GitaLanguage.hindi || GitaLanguage.marathi || GitaLanguage.sanskrit) =>
-        hindiLabel,
-      (BookmarkTag.peace, GitaLanguage.gujarati) => 'શાંતિ',
-      (BookmarkTag.strength, GitaLanguage.gujarati) => 'શક્તિ',
-      (BookmarkTag.clarity, GitaLanguage.gujarati) => 'સ્પષ્ટતા',
-      (BookmarkTag.devotion, GitaLanguage.gujarati) => 'ભક્તિ',
-      (BookmarkTag.daily, GitaLanguage.gujarati) => 'દૈનિક',
-      (BookmarkTag.peace, GitaLanguage.tamil) => 'அமைதி',
-      (BookmarkTag.strength, GitaLanguage.tamil) => 'வலிமை',
-      (BookmarkTag.clarity, GitaLanguage.tamil) => 'தெளிவு',
-      (BookmarkTag.devotion, GitaLanguage.tamil) => 'பக்தி',
-      (BookmarkTag.daily, GitaLanguage.tamil) => 'தினசரி',
-      (BookmarkTag.peace, GitaLanguage.telugu) => 'శాంతి',
-      (BookmarkTag.strength, GitaLanguage.telugu) => 'బలం',
-      (BookmarkTag.clarity, GitaLanguage.telugu) => 'స్పష్టత',
-      (BookmarkTag.devotion, GitaLanguage.telugu) => 'భక్తి',
-      (BookmarkTag.daily, GitaLanguage.telugu) => 'రోజువారీ',
-      (BookmarkTag.peace, GitaLanguage.kannada) => 'ಶಾಂತಿ',
-      (BookmarkTag.strength, GitaLanguage.kannada) => 'ಶಕ್ತಿ',
-      (BookmarkTag.clarity, GitaLanguage.kannada) => 'ಸ್ಪಷ್ಟತೆ',
-      (BookmarkTag.devotion, GitaLanguage.kannada) => 'ಭಕ್ತಿ',
-      (BookmarkTag.daily, GitaLanguage.kannada) => 'ದೈನಂದಿನ',
-      (BookmarkTag.peace, GitaLanguage.bengali) => 'শান্তি',
-      (BookmarkTag.strength, GitaLanguage.bengali) => 'শক্তি',
-      (BookmarkTag.clarity, GitaLanguage.bengali) => 'স্বচ্ছতা',
-      (BookmarkTag.devotion, GitaLanguage.bengali) => 'ভক্তি',
-      (BookmarkTag.daily, GitaLanguage.bengali) => 'দৈনিক',
-      (_, GitaLanguage.english) => label,
-    };
-  }
-
-  static BookmarkTag? fromId(String? id) {
-    if (id == null) return null;
-    for (final t in BookmarkTag.values) {
-      if (t.id == id) return t;
-    }
-    return null;
   }
 }
 
@@ -274,6 +220,7 @@ class GitaShlok {
           GitaLanguage.telugu => 'అర్జునుడు',
           GitaLanguage.kannada => 'ಅರ್ಜುನ',
           GitaLanguage.bengali => 'অর্জুন',
+          GitaLanguage.spanish => 'Arjuna',
           GitaLanguage.english => 'Arjuna',
         };
       case 'sanjaya':
@@ -285,6 +232,7 @@ class GitaShlok {
           GitaLanguage.telugu => 'సంజయుడు',
           GitaLanguage.kannada => 'ಸಂಜಯ',
           GitaLanguage.bengali => 'সঞ্জয়',
+          GitaLanguage.spanish => 'Sanjaya',
           GitaLanguage.english => 'Sanjaya',
         };
       case 'dhritarashtra':
@@ -296,6 +244,7 @@ class GitaShlok {
           GitaLanguage.telugu => 'ధృతరాష్ట్రుడు',
           GitaLanguage.kannada => 'ಧೃತರಾಷ್ಟ್ರ',
           GitaLanguage.bengali => 'ধৃতরাষ্ট্র',
+          GitaLanguage.spanish => 'Rey Dhritarashtra',
           GitaLanguage.english => 'Dhritarashtra',
         };
       default:
@@ -307,6 +256,7 @@ class GitaShlok {
           GitaLanguage.telugu => 'శ్రీ భగవాన్',
           GitaLanguage.kannada => 'ಶ್ರೀ ಭಗವಾನ್',
           GitaLanguage.bengali => 'শ্রীভগবান',
+          GitaLanguage.spanish => 'Señor Krishna',
           GitaLanguage.english => 'Lord Krishna',
         };
     }

@@ -1,11 +1,11 @@
 {
-    "name": "bhagavad_gita",
-    "short_name": "bhagavad_gita",
+    "name": "gita",
+    "short_name": "gita",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0A1713",
+    "theme_color": "#0A1713",
+    "description": "Bhagavad Gita, one shlok at a time.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

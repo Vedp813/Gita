@@ -1,344 +1,239 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
+import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import '../models/gita_models.dart';
 import '../services/gita_controller.dart';
-import 'ambient_canvas.dart';
 
-/// Full-screen vertical embedded video player for a shlok.
-/// Plays mapped local asset `.mp4` or HTTPS stream from `assets/data/videos.json`,
-/// falling back gracefully to `ambient_gita_loop.mp4` while custom videos are produced.
+/// Pure, caption-free full-screen embedded YouTube Short / Video player.
+/// Opens only when an explicit video link has been attached for the active
+/// shlok and language (`en`, `hi`, `es` in v1).
 Future<void> showShlokVideoSheet(
   BuildContext context,
   GitaController controller,
   GitaShlok shlok,
 ) {
+  final url = controller.videoUrlFor(shlok);
+  if (url == null || url.isEmpty) return Future.value();
+
   return Navigator.of(context).push<void>(
     MaterialPageRoute(
       fullscreenDialog: true,
       builder: (_) => _ShlokVideoScreen(
         controller: controller,
-        shlok: shlok,
+        videoUrl: url,
       ),
     ),
   );
 }
 
+/// Extracts the 11-character YouTube video ID from Shorts, watch, share, or embed URLs.
+String? extractYouTubeVideoId(String rawUrl) {
+  final trimmed = rawUrl.trim();
+  if (trimmed.isEmpty) return null;
+
+  final uri = Uri.tryParse(trimmed);
+  if (uri == null) return null;
+
+  final host = uri.host.toLowerCase();
+  if (host.contains('youtu.be')) {
+    final seg = uri.pathSegments.isNotEmpty ? uri.pathSegments.first : '';
+    return seg.isNotEmpty ? seg : null;
+  }
+  if (host.contains('youtube.com') || host.contains('youtube-nocookie.com')) {
+    final vParam = uri.queryParameters['v'];
+    if (vParam != null && vParam.isNotEmpty) return vParam;
+
+    final segs = uri.pathSegments;
+    for (var i = 0; i < segs.length - 1; i++) {
+      if (segs[i] == 'shorts' || segs[i] == 'embed' || segs[i] == 'live') {
+        final id = segs[i + 1];
+        if (id.isNotEmpty) return id;
+      }
+    }
+  }
+  return null;
+}
+
 class _ShlokVideoScreen extends StatefulWidget {
   const _ShlokVideoScreen({
     required this.controller,
-    required this.shlok,
+    required this.videoUrl,
   });
 
   final GitaController controller;
-  final GitaShlok shlok;
+  final String videoUrl;
 
   @override
   State<_ShlokVideoScreen> createState() => _ShlokVideoScreenState();
 }
 
 class _ShlokVideoScreenState extends State<_ShlokVideoScreen> {
-  VideoPlayerController? _videoController;
-  bool _initialized = false;
+  WebViewController? _webController;
+  VideoPlayerController? _mp4Controller;
+  bool _isLoading = true;
   bool _hasError = false;
-  bool _muted = false;
-  bool _hideTextOverlay = false;
 
   @override
   void initState() {
     super.initState();
-    _initVideo();
+    _initMedia();
   }
 
-  Future<void> _initVideo() async {
-    final entry = widget.controller.videoFor(widget.shlok);
-    if (entry == null || entry.source.isEmpty) {
-      setState(() => _hasError = true);
+  Future<void> _initMedia() async {
+    final url = widget.videoUrl.trim();
+    final ytId = extractYouTubeVideoId(url);
+
+    if (ytId != null) {
+      if (kIsWeb) {
+        setState(() => _isLoading = false);
+        return;
+      }
+      try {
+        late final PlatformWebViewControllerCreationParams params;
+        if (WebViewPlatform.instance is WebKitWebViewPlatform) {
+          params = WebKitWebViewControllerCreationParams(
+            allowsInlineMediaPlayback: true,
+            mediaTypesRequiringUserAction: const <PlaybackMediaTypes>{},
+          );
+        } else {
+          params = const PlatformWebViewControllerCreationParams();
+        }
+
+        final wc = WebViewController.fromPlatformCreationParams(params)
+          ..setJavaScriptMode(JavaScriptMode.unrestricted)
+          ..setBackgroundColor(Colors.black)
+          ..setNavigationDelegate(
+            NavigationDelegate(
+              onPageFinished: (_) {
+                if (mounted) setState(() => _isLoading = false);
+              },
+              onWebResourceError: (_) {
+                if (mounted) setState(() => _isLoading = false);
+              },
+            ),
+          );
+
+        if (wc.platform is AndroidWebViewController) {
+          (wc.platform as AndroidWebViewController)
+              .setMediaPlaybackRequiresUserGesture(false);
+        }
+
+        final embedUri = Uri.parse(
+          'https://www.youtube-nocookie.com/embed/$ytId'
+          '?autoplay=1&playsinline=1&rel=0&modestbranding=1&controls=1&loop=1&playlist=$ytId',
+        );
+        await wc.loadRequest(
+          embedUri,
+          headers: const {
+            'Referer': 'https://com.app.gita.bhagavad_gita',
+          },
+        );
+        if (mounted) {
+          setState(() => _webController = wc);
+        }
+      } catch (_) {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+            _hasError = true;
+          });
+        }
+      }
       return;
     }
 
+    // Direct .mp4 URL or local asset fallback
     try {
-      final vc = entry.isNetwork
-          ? VideoPlayerController.networkUrl(Uri.parse(entry.source))
-          : VideoPlayerController.asset(entry.source);
-      _videoController = vc;
+      final isNet = url.startsWith('http://') || url.startsWith('https://');
+      final vc = isNet
+          ? VideoPlayerController.networkUrl(Uri.parse(url))
+          : VideoPlayerController.asset(url);
+      _mp4Controller = vc;
       await vc.initialize();
       await vc.setLooping(true);
-      await vc.setVolume(_muted ? 0.0 : 1.0);
       await vc.play();
       if (mounted) {
-        setState(() => _initialized = true);
+        setState(() => _isLoading = false);
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _hasError = true);
+        setState(() {
+          _isLoading = false;
+          _hasError = true;
+        });
       }
     }
   }
 
   @override
   void dispose() {
-    _videoController?.dispose();
+    _mp4Controller?.dispose();
     super.dispose();
-  }
-
-  void _togglePlayPause() {
-    final vc = _videoController;
-    if (vc == null || !_initialized) return;
-    HapticFeedback.selectionClick();
-    setState(() {
-      if (vc.value.isPlaying) {
-        vc.pause();
-      } else {
-        vc.play();
-      }
-    });
-  }
-
-  void _toggleMute() {
-    final vc = _videoController;
-    HapticFeedback.selectionClick();
-    setState(() => _muted = !_muted);
-    vc?.setVolume(_muted ? 0.0 : 1.0);
   }
 
   @override
   Widget build(BuildContext context) {
-    final c = widget.controller;
-    final p = c.palette;
-    final s = c.strings;
-    final shlok = widget.shlok;
-    final videoEntry = c.videoFor(shlok);
-    final isAmbient = videoEntry?.isAmbientFallback ?? true;
-    final translation = c.language == GitaLanguage.sanskrit
-        ? shlok.transliteration
-        : c.translationFor(shlok);
+    final p = widget.controller.palette;
 
     return Scaffold(
+      key: const ValueKey('embedded_shlok_video_screen'),
       backgroundColor: Colors.black,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Video surface or graceful ambient fallback (tinted to match active theme when using ambient loop)
-          if (_initialized && _videoController != null && !_hasError)
-            GestureDetector(
-              onTap: _togglePlayPause,
-              child: FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox(
-                  width: _videoController!.value.size.width,
-                  height: _videoController!.value.size.height,
-                  child: isAmbient
-                      ? ColorFiltered(
-                          colorFilter: ColorFilter.mode(
-                            p.isDark ? p.bgMiddle : p.accent,
-                            BlendMode.color,
-                          ),
-                          child: VideoPlayer(_videoController!),
-                        )
-                      : VideoPlayer(_videoController!),
-                ),
-              ),
+          if (_webController != null && !_hasError)
+            SafeArea(
+              child: WebViewWidget(controller: _webController!),
             )
-          else
-            AmbientCanvas(
-              palette: p,
-              chapterSeed: shlok.chapter,
-              child: const SizedBox.expand(),
-            ),
-
-          // Soft vertical readability scrim
-          IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.55),
-                    Colors.black.withValues(alpha: 0.15),
-                    Colors.black.withValues(alpha: 0.78),
-                  ],
-                  stops: const [0.0, 0.45, 1.0],
-                ),
+          else if (_mp4Controller != null &&
+              _mp4Controller!.value.isInitialized &&
+              !_hasError)
+            Center(
+              child: AspectRatio(
+                aspectRatio: _mp4Controller!.value.aspectRatio,
+                child: VideoPlayer(_mp4Controller!),
               ),
             ),
-          ),
 
-          // Top bar: Close + BG reference + Mute + Text overlay toggle
+          if (_isLoading)
+            Center(
+              child: CircularProgressIndicator(
+                color: p.accent,
+                strokeWidth: 2.5,
+              ),
+            ),
+
+          // Pure minimal Close control (zero caption overlays over the video)
           Positioned(
             top: 0,
             left: 0,
-            right: 0,
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-                child: Row(
-                  children: [
-                    _CircleControl(
-                      tooltip: 'Close',
-                      icon: Icons.close_rounded,
-                      onTap: () => Navigator.of(context).pop(),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'BG ${shlok.id} · ${c.chapterTitleFor(shlok.chapter)}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          if (isAmbient)
-                            Text(
-                              s.videoComingSoon,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.72),
-                                fontSize: 11.5,
-                              ),
-                            ),
-                        ],
+                padding: const EdgeInsets.all(14),
+                child: Tooltip(
+                  message: 'Close',
+                  child: GestureDetector(
+                    onTap: () => Navigator.of(context).pop(),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.55),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.24),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    _CircleControl(
-                      tooltip: _hideTextOverlay ? 'Show Text' : 'Pure Video',
-                      icon: _hideTextOverlay
-                          ? Icons.subtitles_outlined
-                          : Icons.subtitles_rounded,
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        setState(() => _hideTextOverlay = !_hideTextOverlay);
-                      },
-                    ),
-                    const SizedBox(width: 8),
-                    _CircleControl(
-                      tooltip: _muted ? 'Unmute' : 'Mute',
-                      icon: _muted
-                          ? Icons.volume_off_rounded
-                          : Icons.volume_up_rounded,
-                      onTap: _toggleMute,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // Center large accessible Play/Pause tap control (shown when paused or loading)
-          if (!_initialized || !(_videoController?.value.isPlaying ?? false))
-            Center(
-              child: GestureDetector(
-                onTap: _togglePlayPause,
-                child: Container(
-                  width: 68,
-                  height: 68,
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.55),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: p.accent.withValues(alpha: 0.8),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.play_arrow_rounded,
-                    size: 36,
-                    color: p.accent,
-                  ),
-                ),
-              ),
-            ),
-
-          // Bottom Shlok Subtitle Card + Video Scrubber
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: SafeArea(
-              top: false,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 620),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 12, 22, 20),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (!_hideTextOverlay) ...[
-                          Text(
-                            shlok.sanskrit,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: p.sanskritColor,
-                              fontSize: 16 * c.fontScale,
-                              height: 1.55,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            translation,
-                            maxLines: 5,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 17 * c.fontScale,
-                              height: 1.48,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                        ],
-                        if (_initialized && _videoController != null)
-                          Row(
-                            children: [
-                              GestureDetector(
-                                onTap: _togglePlayPause,
-                                child: SizedBox(
-                                  width: 44,
-                                  height: 44,
-                                  child: Icon(
-                                    _videoController!.value.isPlaying
-                                        ? Icons.pause_circle_filled_rounded
-                                        : Icons.play_circle_filled_rounded,
-                                    color: p.accent,
-                                    size: 34,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(4),
-                                  child: VideoProgressIndicator(
-                                    _videoController!,
-                                    allowScrubbing: true,
-                                    colors: VideoProgressColors(
-                                      playedColor: p.accent,
-                                      bufferedColor:
-                                          Colors.white.withValues(alpha: 0.25),
-                                      backgroundColor:
-                                          Colors.white.withValues(alpha: 0.14),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                      ],
+                      child: const Icon(
+                        Icons.close_rounded,
+                        color: Colors.white,
+                        size: 21,
+                      ),
                     ),
                   ),
                 ),
@@ -346,38 +241,6 @@ class _ShlokVideoScreenState extends State<_ShlokVideoScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CircleControl extends StatelessWidget {
-  const _CircleControl({
-    required this.tooltip,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final String tooltip;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.45),
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-          ),
-          child: Icon(icon, color: Colors.white, size: 21),
-        ),
       ),
     );
   }

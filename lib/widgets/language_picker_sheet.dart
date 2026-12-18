@@ -33,6 +33,7 @@ class _LanguagePickerSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = controller.palette;
+    final s = controller.strings;
     final active =
         isSecondary ? controller.secondaryLanguage : controller.language;
 
@@ -72,11 +73,11 @@ class _LanguagePickerSheet extends StatelessWidget {
                 Expanded(
                   child: Text(
                     isSecondary
-                        ? 'Compare With Language'
-                        : 'Choose Shlok Language',
+                        ? s.comparisonLanguageTitle
+                        : s.chooseLanguageSheetTitle,
                     style: TextStyle(
                       color: p.textPrimary,
-                      fontSize: 20,
+                      fontSize: 19,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.3,
                     ),
@@ -92,7 +93,7 @@ class _LanguagePickerSheet extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Read all 701 shloks in your preferred language — switch anytime.',
+              s.chooseLanguageSubtitle,
               style: TextStyle(color: p.textMuted, fontSize: 13),
             ),
             const SizedBox(height: 16),

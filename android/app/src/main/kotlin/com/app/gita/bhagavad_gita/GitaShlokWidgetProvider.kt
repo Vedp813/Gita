@@ -50,6 +50,8 @@ class GitaShlokWidgetProvider : HomeWidgetProvider() {
         val shlokId = widgetData.getString("gita_shlok_id", "2.47") ?: "2.47"
         val chapterTitle =
             widgetData.getString("gita_shlok_chapter_title", "Sankhya Yoga") ?: "Sankhya Yoga"
+        val speaker =
+            widgetData.getString("gita_shlok_speaker", "Lord Krishna") ?: "Lord Krishna"
         val sanskrit = widgetData.getString(
             "gita_shlok_sanskrit",
             "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन |"
@@ -58,6 +60,7 @@ class GitaShlokWidgetProvider : HomeWidgetProvider() {
             "gita_shlok_translation",
             "You have a right to perform your prescribed duty, but you are not entitled to the fruits of action."
         ) ?: ""
+        val streakCount = maxOf(1, widgetData.getInt("gita_streak_count", 1))
         val bgHex = widgetData.getString("gita_widget_bg_hex", "#0F211B") ?: "#0F211B"
         val accentHex = widgetData.getString("gita_widget_accent_hex", "#E6C184") ?: "#E6C184"
         val textHex = widgetData.getString("gita_widget_text_hex", "#F2F6F2") ?: "#F2F6F2"
@@ -78,7 +81,10 @@ class GitaShlokWidgetProvider : HomeWidgetProvider() {
             Color.parseColor("#F2F6F2")
         }
         val isLightBg = Color.luminance(bgColor) > 0.5f
-        val mutedColor = if (isLightBg) Color.parseColor("#7A6555") else Color.parseColor("#A89988")
+        val mutedColor =
+            if (isLightBg) Color.parseColor("#7A6555") else Color.parseColor("#9DB0A7")
+        val streakTextColor =
+            if (isLightBg) Color.parseColor("#B45309") else Color.parseColor("#FDE68A")
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             views.setColorStateList(
@@ -93,29 +99,32 @@ class GitaShlokWidgetProvider : HomeWidgetProvider() {
         val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
         val minWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
         val minHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 120)
-        val isCompact = minWidthDp < 185 || minHeightDp < 110
-        val isLarge = minHeightDp >= 180
+        val isCompact = minWidthDp < 195 || minHeightDp < 110
+        val isLarge = minHeightDp >= 185
 
-        views.setTextViewText(R.id.widget_verse_badge, "ॐ  BG $shlokId")
+        views.setTextViewText(R.id.widget_streak_badge, "🔥 $streakCount")
+        views.setTextColor(R.id.widget_streak_badge, streakTextColor)
+        views.setTextViewText(R.id.widget_verse_badge, "BG $shlokId")
         views.setTextColor(R.id.widget_verse_badge, accentColor)
+        views.setTextViewText(R.id.widget_chapter_title, "")
 
         if (isCompact) {
-            views.setViewVisibility(R.id.widget_chapter_title, View.GONE)
+            views.setViewVisibility(R.id.widget_verse_badge, View.GONE)
             views.setViewVisibility(R.id.widget_sanskrit_text, View.GONE)
-            views.setViewVisibility(R.id.widget_footer, View.GONE)
+            views.setViewVisibility(R.id.widget_footer, View.VISIBLE)
+            views.setTextViewText(R.id.widget_footer, "BG $shlokId")
             views.setInt(R.id.widget_translation_text, "setMaxLines", 4)
         } else {
-            views.setViewVisibility(R.id.widget_chapter_title, View.VISIBLE)
-            views.setTextViewText(R.id.widget_chapter_title, chapterTitle)
+            views.setViewVisibility(R.id.widget_verse_badge, View.VISIBLE)
             views.setViewVisibility(R.id.widget_footer, View.VISIBLE)
-            views.setTextViewText(R.id.widget_footer, "Bhagavad Gita")
+            views.setTextViewText(R.id.widget_footer, "$chapterTitle · $speaker")
 
-            if (sanskrit.isBlank()) {
-                views.setViewVisibility(R.id.widget_sanskrit_text, View.GONE)
-            } else {
+            if (isLarge && sanskrit.isNotBlank()) {
                 views.setViewVisibility(R.id.widget_sanskrit_text, View.VISIBLE)
-                views.setInt(R.id.widget_sanskrit_text, "setMaxLines", if (isLarge) 3 else 1)
+                views.setInt(R.id.widget_sanskrit_text, "setMaxLines", 3)
                 views.setTextViewText(R.id.widget_sanskrit_text, sanskrit)
+            } else {
+                views.setViewVisibility(R.id.widget_sanskrit_text, View.GONE)
             }
             views.setInt(R.id.widget_translation_text, "setMaxLines", if (isLarge) 8 else 4)
         }

@@ -8,27 +8,28 @@
 
 /* Begin PBXBuildFile section */
 		0636B6F5F6772810A29D6C20 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 10DC6F66BD1E527BEFECF411 /* Pods_RunnerTests.framework */; };
-		0D21ADA1B2462D26C234DD1A /* GitaShlokWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B09AA68902E9C27A9A89D46 /* GitaShlokWidgetBundle.swift */; };
+		0797A78BA019C9D70E0C16CE /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F143D03BE6C59070D2B136EB /* SwiftUI.framework */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
+		230852AAE89075BA22D43A07 /* GitaShlokWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A10259CCB248B1DA751D91B /* GitaShlokWidget.swift */; };
 		26DE859F728FB1DEDA67D81B /* GitaShlokWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C4241B55C0C0E5C6333849 /* GitaShlokWidgetBundle.swift */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3A937E38B254E0D6AC5016D7 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 592D178E331C7386A1436D80 /* Pods_Runner.framework */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
-		51C3889C363A1C43B82B789D /* GitaShlokWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6682E08F16354FF867BDDB2E /* GitaShlokWidget.swift */; };
 		582A1CB2DBFFFD46EF4D8220 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = ECD076EB387E6799016C6BC1 /* Foundation.framework */; };
 		5A97B9CD1B0A0C87F632782D /* GitaShlokWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01A6B7CA5F9EAA8BAAAEE2B8 /* GitaShlokWidget.swift */; };
-		6C36987B5E6FCE11245FF45F /* GitaShlokWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 012194D5546C1E31B8A4192F /* GitaShlokWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, CodeSignOnCopy, ); }; };
-		70CCB3B96B232412B52DADB1 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 25E6B90D697574E232E6B4BA /* WidgetKit.framework */; };
-		738D440B11479B561404BA19 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = ECD076EB387E6799016C6BC1 /* Foundation.framework */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		9902553C093B18506B11DF40 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = ECD076EB387E6799016C6BC1 /* Foundation.framework */; };
+		AA66525374472B82586D7C45 /* GitaShlokWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821287EB0EFDEB439B1527AB /* GitaShlokWidgetBundle.swift */; };
+		B0BAC6E22D10FAFDECF606C0 /* GitaShlokWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5EEA300607B8AFCFD1B0F304 /* GitaShlokWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, CodeSignOnCopy, ); }; };
 		B777BE97817367FFE51C60E3 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 25E6B90D697574E232E6B4BA /* WidgetKit.framework */; };
-		E3B0BEBA3D9D920565696578 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F143D03BE6C59070D2B136EB /* SwiftUI.framework */; };
+		BDAA65F211DFFA03A861A5E5 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 25E6B90D697574E232E6B4BA /* WidgetKit.framework */; };
 		EDC37A03A4E3E50650E8087F /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F143D03BE6C59070D2B136EB /* SwiftUI.framework */; };
+		FF5D5D29AEEFD291F18FE5EA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9930F91B5B5B07F9AE9CE32E /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -39,13 +40,6 @@
 			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
 			remoteInfo = Runner;
 		};
-		76C30FE672C575FD56ADCBC2 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = BDB5B72E4BC2B9023B17CB88;
-			remoteInfo = GitaShlokWidgetExtension;
-		};
 		7F94FB1EC660E2E48234ACF8 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
@@ -53,9 +47,27 @@
 			remoteGlobalIDString = D32E242B63140833F0EEEB4E;
 			remoteInfo = GitaShlokWidgetExtension;
 		};
+		B27EA62A9D38CDDA961FE693 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6087D6016F06F65175B533BD;
+			remoteInfo = GitaShlokWidgetExtension;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		48A47464035BEA7D2176636C /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B0BAC6E22D10FAFDECF606C0 /* GitaShlokWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9705A1C41CF9048500538489 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -64,17 +76,6 @@
 			files = (
 			);
 			name = "Embed Frameworks";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		BFA8CE8EB6B7DCDA94D9EEF3 /* Embed Foundation Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				6C36987B5E6FCE11245FF45F /* GitaShlokWidgetExtension.appex in Embed Foundation Extensions */,
-			);
-			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -93,16 +94,17 @@
 		4C6C4CCE55AD1EC6AA1E1BA7 /* Runner.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		592D178E331C7386A1436D80 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		59EC4D9B7FDD4732DB8E736C /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
-		6682E08F16354FF867BDDB2E /* GitaShlokWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GitaShlokWidget.swift; sourceTree = "<group>"; };
-		7069878BD82D34CBB949F4C4 /* GitaShlokWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = GitaShlokWidget.entitlements; sourceTree = "<group>"; };
+		5EEA300607B8AFCFD1B0F304 /* GitaShlokWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = GitaShlokWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		65660723A4C9234FFBC6C04B /* GitaShlokWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = GitaShlokWidget.entitlements; sourceTree = "<group>"; };
 		7187F0ED0CA08C7638443F23 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
+		7A10259CCB248B1DA751D91B /* GitaShlokWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GitaShlokWidget.swift; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		7DD8A4A02F0FB42971FCC06F /* GitaShlokWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = GitaShlokWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		8B09AA68902E9C27A9A89D46 /* GitaShlokWidgetBundle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GitaShlokWidgetBundle.swift; sourceTree = "<group>"; };
+		821287EB0EFDEB439B1527AB /* GitaShlokWidgetBundle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GitaShlokWidgetBundle.swift; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -111,10 +113,11 @@
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		9860818DFCB5491CF6CCC84C /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
+		9930F91B5B5B07F9AE9CE32E /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		ABC5C24D4A2BEA4E69C6ACBA /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B7C4241B55C0C0E5C6333849 /* GitaShlokWidgetBundle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GitaShlokWidgetBundle.swift; sourceTree = "<group>"; };
 		CC47CE23F2E49FEB20F8BF46 /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 		DC986AD0313644AE1B52984A /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
-		E44E098A60A08B65F3A1A20C /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		ECD076EB387E6799016C6BC1 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		F143D03BE6C59070D2B136EB /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
@@ -128,22 +131,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		8EE0B3CD077787DC7EA7BD4D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9902553C093B18506B11DF40 /* Foundation.framework in Frameworks */,
+				BDAA65F211DFFA03A861A5E5 /* WidgetKit.framework in Frameworks */,
+				0797A78BA019C9D70E0C16CE /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EB1CF9000F007C117D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
 				3A937E38B254E0D6AC5016D7 /* Pods_Runner.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		B90079DD3B456EC5DC3F46E6 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				582A1CB2DBFFFD46EF4D8220 /* Foundation.framework in Frameworks */,
-				B777BE97817367FFE51C60E3 /* WidgetKit.framework in Frameworks */,
-				EDC37A03A4E3E50650E8087F /* SwiftUI.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -192,18 +195,6 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		957506662873A47379D1C619 /* GitaShlokWidget */ = {
-			isa = PBXGroup;
-			children = (
-				01A6B7CA5F9EAA8BAAAEE2B8 /* GitaShlokWidget.swift */,
-				B7C4241B55C0C0E5C6333849 /* GitaShlokWidgetBundle.swift */,
-				E44E098A60A08B65F3A1A20C /* Info.plist */,
-				7069878BD82D34CBB949F4C4 /* GitaShlokWidget.entitlements */,
-			);
-			name = GitaShlokWidget;
-			path = GitaShlokWidget;
-			sourceTree = "<group>";
-		};
 		9740EEB11CF90186004384FC /* Flutter */ = {
 			isa = PBXGroup;
 			children = (
@@ -225,7 +216,7 @@
 				331C8082294A63A400263BE5 /* RunnerTests */,
 				4D9BB33D798C81DC923CFB78 /* Pods */,
 				85599E513459619392E49F27 /* Frameworks */,
-				957506662873A47379D1C619 /* GitaShlokWidget */,
+				C66FAF0DE94930363347E93D /* GitaShlokWidget */,
 			);
 			sourceTree = "<group>";
 		};
@@ -236,6 +227,7 @@
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 				7DD8A4A02F0FB42971FCC06F /* GitaShlokWidgetExtension.appex */,
 				012194D5546C1E31B8A4192F /* GitaShlokWidgetExtension.appex */,
+				5EEA300607B8AFCFD1B0F304 /* GitaShlokWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -255,6 +247,19 @@
 				4C6C4CCE55AD1EC6AA1E1BA7 /* Runner.entitlements */,
 			);
 			path = Runner;
+			sourceTree = "<group>";
+		};
+		C66FAF0DE94930363347E93D /* GitaShlokWidget */ = {
+			isa = PBXGroup;
+			children = (
+				7A10259CCB248B1DA751D91B /* GitaShlokWidget.swift */,
+				821287EB0EFDEB439B1527AB /* GitaShlokWidgetBundle.swift */,
+				9930F91B5B5B07F9AE9CE32E /* Assets.xcassets */,
+				ABC5C24D4A2BEA4E69C6ACBA /* Info.plist */,
+				65660723A4C9234FFBC6C04B /* GitaShlokWidget.entitlements */,
+			);
+			name = GitaShlokWidget;
+			path = GitaShlokWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -279,6 +284,23 @@
 			productReference = 331C8081294A63A400263BE5 /* RunnerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		6087D6016F06F65175B533BD /* GitaShlokWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A5614CA89ADCBE02203D9EB1 /* Build configuration list for PBXNativeTarget "GitaShlokWidgetExtension" */;
+			buildPhases = (
+				EA53FB2D83CBD52B6BA8E693 /* Sources */,
+				8EE0B3CD077787DC7EA7BD4D /* Frameworks */,
+				0472FAF53C10A1BEE451A67D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GitaShlokWidgetExtension;
+			productName = GitaShlokWidgetExtension;
+			productReference = 5EEA300607B8AFCFD1B0F304 /* GitaShlokWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		97C146ED1CF9000F007C117D /* Runner */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
@@ -289,14 +311,14 @@
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
-				BFA8CE8EB6B7DCDA94D9EEF3 /* Embed Foundation Extensions */,
+				48A47464035BEA7D2176636C /* Embed Foundation Extensions */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				EA29D77D490B4D9F8978DCFE /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				9B1E4F8A883E6849A6639179 /* PBXTargetDependency */,
+				14C8AF10DB99FED6DAB92629 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -305,23 +327,6 @@
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
 			productType = "com.apple.product-type.application";
-		};
-		D32E242B63140833F0EEEB4E /* GitaShlokWidgetExtension */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = E0B8F7609378478DA6419508 /* Build configuration list for PBXNativeTarget "GitaShlokWidgetExtension" */;
-			buildPhases = (
-				6E8ECBF13284F9CB18D8856D /* Sources */,
-				B90079DD3B456EC5DC3F46E6 /* Frameworks */,
-				87ADBE8A4A92A76BD803B73D /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = GitaShlokWidgetExtension;
-			productName = GitaShlokWidgetExtension;
-			productReference = 012194D5546C1E31B8A4192F /* GitaShlokWidgetExtension.appex */;
-			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -361,20 +366,21 @@
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
-				D32E242B63140833F0EEEB4E /* GitaShlokWidgetExtension */,
+				6087D6016F06F65175B533BD /* GitaShlokWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		331C807F294A63A400263BE5 /* Resources */ = {
+		0472FAF53C10A1BEE451A67D /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FF5D5D29AEEFD291F18FE5EA /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		87ADBE8A4A92A76BD803B73D /* Resources */ = {
+		331C807F294A63A400263BE5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -498,15 +504,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		6E8ECBF13284F9CB18D8856D /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				5A97B9CD1B0A0C87F632782D /* GitaShlokWidget.swift in Sources */,
-				26DE859F728FB1DEDA67D81B /* GitaShlokWidgetBundle.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		97C146EA1CF9000F007C117D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -517,13 +514,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EA53FB2D83CBD52B6BA8E693 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				230852AAE89075BA22D43A07 /* GitaShlokWidget.swift in Sources */,
+				AA66525374472B82586D7C45 /* GitaShlokWidgetBundle.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		01B0E71B442AB31BF00F4414 /* PBXTargetDependency */ = {
+		14C8AF10DB99FED6DAB92629 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = GitaShlokWidgetExtension;
-			targetProxy = 76C30FE672C575FD56ADCBC2 /* PBXContainerItemProxy */;
+			target = 6087D6016F06F65175B533BD /* GitaShlokWidgetExtension */;
+			targetProxy = B27EA62A9D38CDDA961FE693 /* PBXContainerItemProxy */;
 		};
 		331C8086294A63A400263BE5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -533,7 +540,6 @@
 		9B1E4F8A883E6849A6639179 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = GitaShlokWidgetExtension;
-			target = D32E242B63140833F0EEEB4E /* GitaShlokWidgetExtension */;
 			targetProxy = 7F94FB1EC660E2E48234ACF8 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -559,6 +565,36 @@
 
 /* Begin XCBuildConfiguration section */
 		026F3BC83DEAEBBE47C2BEB6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = GitaShlokWidget/GitaShlokWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2XW22PD36D;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GitaShlokWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.app.gita.bhagavadGita.GitaShlokWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		0FAE636FD643952421F5B240 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -714,6 +750,35 @@
 			};
 			name = Profile;
 		};
+		4A94613ABAF5D826DA1A3AB9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = GitaShlokWidget/GitaShlokWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2XW22PD36D;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GitaShlokWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.app.gita.bhagavadGita.GitaShlokWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		689359802F57ACCFC28D7711 /* Profile */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -743,95 +808,6 @@
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Profile;
-		};
-		710066586644AA7E3CC0BF2F /* Profile */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_ENTITLEMENTS = GitaShlokWidget/GitaShlokWidget.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 2XW22PD36D;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = GitaShlokWidget/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.app.gita.bhagavadGita.GitaShlokWidget;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Profile;
-		};
-		854B706431BB7CCEEDBE3C9D /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_ENTITLEMENTS = GitaShlokWidget/GitaShlokWidget.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 2XW22PD36D;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = GitaShlokWidget/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.app.gita.bhagavadGita.GitaShlokWidget;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		8A1D7A9C90D2ABA924DCA948 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_ENTITLEMENTS = GitaShlokWidget/GitaShlokWidget.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 2XW22PD36D;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = GitaShlokWidget/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.app.gita.bhagavadGita.GitaShlokWidget;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
 		};
 		97C147031CF9000F007C117D /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -1022,6 +998,36 @@
 			};
 			name = Debug;
 		};
+		F5A1D5D66336C45D149C79CA /* Profile */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = GitaShlokWidget/GitaShlokWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2XW22PD36D;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GitaShlokWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.app.gita.bhagavadGita.GitaShlokWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1055,12 +1061,12 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		E0B8F7609378478DA6419508 /* Build configuration list for PBXNativeTarget "GitaShlokWidgetExtension" */ = {
+		A5614CA89ADCBE02203D9EB1 /* Build configuration list for PBXNativeTarget "GitaShlokWidgetExtension" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				026F3BC83DEAEBBE47C2BEB6 /* Release */,
-				BFD1365BE4785EE51FC364B1 /* Debug */,
-				689359802F57ACCFC28D7711 /* Profile */,
+				0FAE636FD643952421F5B240 /* Release */,
+				4A94613ABAF5D826DA1A3AB9 /* Debug */,
+				F5A1D5D66336C45D149C79CA /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -29,6 +29,8 @@ const String kKeyAccentHex = 'gita_widget_accent_hex';
 const String kKeyTextHex = 'gita_widget_text_hex';
 const String kKeyQueueJson = 'gita_widget_queue_json';
 const String kKeyQueueIndex = 'gita_widget_queue_index';
+const String kKeyStreakCount = 'gita_streak_count';
+const String kKeyReadTodayDone = 'gita_read_today_done';
 const String kKeyUpdatedAt = 'gita_widget_updated_at';
 
 /// Background callback executed when the user taps the "Next Shlok" button
@@ -58,6 +60,8 @@ Future<void> gitaWidgetBackgroundCallback(Uri? uri) async {
     final nextIdx = curIdx == -1 ? 0 : (curIdx + 1) % all.length;
     final nextShlok = all[nextIdx];
 
+    final streakCount = prefs.getInt('gita.streak_count.v1') ?? 1;
+    final readToday = (prefs.getInt('gita.today_read_count.v1') ?? 1) > 0;
     await prefs.setString('gita.current_shlok_id.v1', nextShlok.id);
 
     await HomeWidgetService.instance.syncShlok(
@@ -65,6 +69,8 @@ Future<void> gitaWidgetBackgroundCallback(Uri? uri) async {
       language: lang,
       palette: palette,
       repo: repo,
+      streakCount: streakCount,
+      readTodayDone: readToday,
       upcomingQueue: _buildUpcomingQueue(all, nextIdx, 15),
     );
   } catch (e) {
@@ -150,6 +156,8 @@ class HomeWidgetService {
     required GitaLanguage language,
     required GitaPalette palette,
     required GitaRepository repo,
+    int streakCount = 1,
+    bool readTodayDone = true,
     List<GitaShlok> upcomingQueue = const [],
   }) async {
     await init();
@@ -161,11 +169,10 @@ class HomeWidgetService {
           ? repo.chapterTitleFor(chapter, language)
           : 'Chapter ${shlok.chapter}';
 
-      final translation = language == GitaLanguage.sanskrit
-          ? shlok.transliteration
-          : repo.translationFor(shlok, language);
-
-      final compactSanskrit = _compactSanskrit(shlok.sanskrit);
+      final isSanskritOnly = language == GitaLanguage.sanskrit;
+      final translation = repo.translationFor(shlok, language);
+      final compactSanskrit =
+          isSanskritOnly ? '' : _compactSanskrit(shlok.sanskrit);
 
       final queueModels = (upcomingQueue.isEmpty ? [shlok] : upcomingQueue)
           .map((s) {
@@ -173,15 +180,13 @@ class HomeWidgetService {
             final chTitle = ch != null
                 ? repo.chapterTitleFor(ch, language)
                 : 'Chapter ${s.chapter}';
-            final tr = language == GitaLanguage.sanskrit
-                ? s.transliteration
-                : repo.translationFor(s, language);
+            final tr = repo.translationFor(s, language);
             return {
               'id': s.id,
               'chapter': s.chapter,
               'verse': s.verse,
               'chapter_title': chTitle,
-              'sanskrit': _compactSanskrit(s.sanskrit),
+              'sanskrit': isSanskritOnly ? '' : _compactSanskrit(s.sanskrit),
               'translation': tr,
               'speaker': s.speakerLabel(language),
               'language': language.nativeName,
@@ -210,6 +215,8 @@ class HomeWidgetService {
           palette.widgetAccentHex,
         ),
         HomeWidget.saveWidgetData<String>(kKeyTextHex, palette.widgetTextHex),
+        HomeWidget.saveWidgetData<int>(kKeyStreakCount, streakCount),
+        HomeWidget.saveWidgetData<bool>(kKeyReadTodayDone, readTodayDone),
         HomeWidget.saveWidgetData<String>(
           kKeyQueueJson,
           jsonEncode(queueModels),

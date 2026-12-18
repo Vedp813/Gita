@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -8,8 +7,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/gita_strings.dart';
 import '../models/gita_models.dart';
 import '../theme/gita_themes.dart';
+import '../utils/sanskrit_phonetics.dart';
+import '../utils/shlok_story_engine.dart';
 import 'gita_repository.dart';
 import 'home_widget_service.dart';
+import 'reminder_service.dart';
 
 class GitaController extends ChangeNotifier {
   GitaController({GitaRepository? repository})
@@ -31,14 +33,18 @@ class GitaController extends ChangeNotifier {
   static const _kAmbientVideo = 'gita.ambient_video.v1';
   static const _kWidgetTipDismissed = 'gita.widget_tip_dismissed.v1';
   static const _kFontScale = 'gita.font_scale.v1';
+  static const _kInsightFontScale = 'gita.insight_font_scale.v1';
   static const _kBookmarks = 'gita.bookmarks.v1';
-  static const _kBookmarkTags = 'gita.bookmark_tags.v1';
   static const _kReadIds = 'gita.read_ids.v1';
   static const _kStreakCount = 'gita.streak_count.v1';
   static const _kLongestStreak = 'gita.longest_streak.v1';
   static const _kOpenedDates = 'gita.opened_dates.v1';
   static const _kLastReadDate = 'gita.last_read_date.v1';
   static const _kTodayReadCount = 'gita.today_read_count.v1';
+  static const _kReminderEnabled = 'gita.reminder_enabled.v1';
+  static const _kReminderHour = 'gita.reminder_hour.v2';
+  static const _kReminderMinute = 'gita.reminder_minute.v2';
+  static const _kFirstLoginNotifPrompted = 'gita.first_login_notif_prompted.v1';
 
   SharedPreferences? _prefs;
 
@@ -55,6 +61,7 @@ class GitaController extends ChangeNotifier {
   bool _ambientVideoEnabled = true;
   bool _widgetTipDismissed = false;
   double _fontScale = 1.0;
+  double _insightFontScale = 1.0;
 
   String _currentShlokId = '2.47';
   String _pinnedShlokId = '2.47';
@@ -62,12 +69,16 @@ class GitaController extends ChangeNotifier {
   int _currentFeedIndex = 0;
 
   final Set<String> _bookmarks = {};
-  final Map<String, String> _bookmarkTags = {}; // shlokId -> BookmarkTag.id
   final Set<String> _readIds = {};
   final Set<String> _openedDates = {};
   int _streakCount = 1;
   int _longestStreak = 1;
   int _todayReadCount = 0;
+
+  bool _reminderEnabled = false;
+  int _reminderHour = 20;
+  int _reminderMinute = 0;
+  bool _firstLoginNotifPrompted = false;
 
   int _jumpRevision = 0;
   int _externalJumpRevision = 0;
@@ -87,6 +98,10 @@ class GitaController extends ChangeNotifier {
   bool get ambientVideoEnabled => _ambientVideoEnabled;
   bool get widgetTipDismissed => _widgetTipDismissed;
   double get fontScale => _fontScale;
+  double get insightFontScale => _insightFontScale;
+  bool get reminderEnabled => _reminderEnabled;
+  int get reminderHour => _reminderHour;
+  int get reminderMinute => _reminderMinute;
 
   List<GitaChapter> get chapters => _repo.chapters;
   List<GitaShlok> get allShloks => _repo.shloks;
@@ -129,18 +144,22 @@ class GitaController extends ChangeNotifier {
       .where((s) => _bookmarks.contains(s.id))
       .toList(growable: false);
 
-  List<GitaShlok> bookmarkedShloksForTag(BookmarkTag? tag) {
-    if (tag == null) return bookmarkedShloks;
-    return _repo.shloks
-        .where((s) => _bookmarks.contains(s.id) && _bookmarkTags[s.id] == tag.id)
-        .toList(growable: false);
-  }
-
-  BookmarkTag? tagForBookmark(String shlokId) =>
-      BookmarkTag.fromId(_bookmarkTags[shlokId]);
-
   bool isBookmarked(String shlokId) => _bookmarks.contains(shlokId);
   bool isRead(String shlokId) => _readIds.contains(shlokId);
+  bool isImportantShlok(String shlokId) => _repo.isImportantShlok(shlokId);
+
+  /// Converts Sanskrit pronunciation into the user's selected language script
+  /// (and returns '' for Devanagari languages Hindi/Marathi/Sanskrit).
+  String phoneticFor(GitaShlok shlok, [GitaLanguage? lang]) =>
+      SanskritPhonetics.forLanguage(
+        sanskritDevanagari: shlok.sanskrit,
+        iast: shlok.transliteration,
+        language: lang ?? _language,
+      );
+
+  /// Bespoke, verse-specific Deeper Insight & Story in the user's chosen language.
+  ShlokDeepInsight deepInsightFor(GitaShlok shlok, [GitaLanguage? lang]) =>
+      _repo.deepInsightFor(shlok, lang ?? _language);
 
   int readCountForChapter(int chapter) {
     final verses = _repo.shloksForChapter(chapter);
@@ -165,8 +184,11 @@ class GitaController extends ChangeNotifier {
   String? commentaryFor(GitaShlok shlok, [GitaLanguage? lang]) =>
       _repo.commentaryFor(shlok, lang ?? _language);
 
-  ShlokVideoEntry? videoFor(GitaShlok shlok) => _repo.videoFor(shlok);
-  bool hasDedicatedVideo(GitaShlok shlok) => _repo.hasDedicatedVideo(shlok);
+  String? videoUrlFor(GitaShlok shlok, [GitaLanguage? lang]) =>
+      _repo.videoUrlFor(shlok, lang ?? _language);
+
+  bool hasVideoFor(GitaShlok shlok, [GitaLanguage? lang]) =>
+      _repo.hasVideoFor(shlok, lang ?? _language);
 
   GitaChapter? chapterByNumber(int chapterNum) =>
       _repo.chapterByNumber(chapterNum);
@@ -207,7 +229,9 @@ class GitaController extends ChangeNotifier {
     _showTransliteration = p.getBool(_kShowTransliteration) ?? true;
     _ambientVideoEnabled = p.getBool(_kAmbientVideo) ?? true;
     _widgetTipDismissed = p.getBool(_kWidgetTipDismissed) ?? false;
-    _fontScale = (p.getDouble(_kFontScale) ?? 1.0).clamp(0.85, 1.35);
+    _fontScale = (p.getDouble(_kFontScale) ?? 1.0).clamp(0.75, 1.35);
+    _insightFontScale =
+        (p.getDouble(_kInsightFontScale) ?? 1.0).clamp(0.65, 1.45);
     _currentShlokId = p.getString(_kCurrentShlokId) ?? '2.47';
     _pinnedShlokId = p.getString(_kPinnedShlokId) ?? '2.47';
 
@@ -221,18 +245,10 @@ class GitaController extends ChangeNotifier {
       ..clear()
       ..addAll(p.getStringList(_kOpenedDates) ?? const []);
 
-    final rawTags = p.getString(_kBookmarkTags);
-    _bookmarkTags.clear();
-    if (rawTags != null && rawTags.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(rawTags);
-        if (decoded is Map) {
-          decoded.forEach((k, v) {
-            _bookmarkTags[k.toString()] = v.toString();
-          });
-        }
-      } catch (_) {}
-    }
+    _reminderEnabled = p.getBool(_kReminderEnabled) ?? false;
+    _reminderHour = (p.getInt(_kReminderHour) ?? 20).clamp(0, 23);
+    _reminderMinute = (p.getInt(_kReminderMinute) ?? 0).clamp(0, 59);
+    _firstLoginNotifPrompted = p.getBool(_kFirstLoginNotifPrompted) ?? false;
 
     _refreshStreak(p);
 
@@ -409,6 +425,9 @@ class GitaController extends ChangeNotifier {
     notifyListeners();
     unawaited(_prefs?.setString(_kLanguage, lang.code));
     unawaited(syncHomeWidget());
+    if (_reminderEnabled) {
+      unawaited(_rescheduleActiveReminder());
+    }
   }
 
   Future<void> setSecondaryLanguage(GitaLanguage lang) async {
@@ -463,35 +482,95 @@ class GitaController extends ChangeNotifier {
   }
 
   Future<void> setFontScale(double value) async {
-    _fontScale = value.clamp(0.85, 1.35);
+    _fontScale = value.clamp(0.75, 1.35);
     notifyListeners();
     unawaited(_prefs?.setDouble(_kFontScale, _fontScale));
   }
 
   Future<void> stepFontScale(double delta) => setFontScale(_fontScale + delta);
 
+  Future<void> setInsightFontScale(double value) async {
+    _insightFontScale = value.clamp(0.65, 1.45);
+    notifyListeners();
+    unawaited(_prefs?.setDouble(_kInsightFontScale, _insightFontScale));
+  }
+
+  Future<void> stepInsightFontScale(double delta) =>
+      setInsightFontScale(_insightFontScale + delta);
+
   Future<bool> toggleBookmark(String shlokId) async {
     final added = _bookmarks.add(shlokId);
     if (!added) {
       _bookmarks.remove(shlokId);
-      _bookmarkTags.remove(shlokId);
-      unawaited(_prefs?.setString(_kBookmarkTags, jsonEncode(_bookmarkTags)));
     }
     notifyListeners();
     unawaited(_prefs?.setStringList(_kBookmarks, _bookmarks.toList()));
     return added;
   }
 
-  Future<void> setBookmarkTag(String shlokId, BookmarkTag? tag) async {
-    _bookmarks.add(shlokId);
-    if (tag == null) {
-      _bookmarkTags.remove(shlokId);
+  /// Prompts first-time users once upon first login into the app to allow
+  /// daily notifications, defaulting automatically to 8:00 PM (20:00) without
+  /// asking them to pick a time.
+  Future<void> promptNotificationOnFirstLoginIfNeeded() async {
+    if (_firstLoginNotifPrompted) return;
+    _firstLoginNotifPrompted = true;
+    await _prefs?.setBool(_kFirstLoginNotifPrompted, true);
+    if (_reminderEnabled) return;
+    // Ensure default 8:00 PM is persisted
+    _reminderHour = 20;
+    _reminderMinute = 0;
+    unawaited(_prefs?.setInt(_kReminderHour, 20));
+    unawaited(_prefs?.setInt(_kReminderMinute, 0));
+    await setReminderEnabled(true);
+  }
+
+  Future<ReminderEnableStatus> setReminderEnabled(bool enabled) async {
+    if (enabled) {
+      final status =
+          await ReminderService.instance.enableAndScheduleDailyReminder(
+            hour: _reminderHour,
+            minute: _reminderMinute,
+            title: strings.reminderNotificationTitle,
+            body: strings.reminderNotificationBody,
+          );
+      _reminderEnabled = status == ReminderEnableStatus.scheduled;
+      notifyListeners();
+      await _prefs?.setBool(_kReminderEnabled, _reminderEnabled);
+      return status;
     } else {
-      _bookmarkTags[shlokId] = tag.id;
+      _reminderEnabled = false;
+      notifyListeners();
+      await _prefs?.setBool(_kReminderEnabled, false);
+      await ReminderService.instance.cancelDailyReminder();
+      return ReminderEnableStatus.unsupported;
     }
+  }
+
+  Future<void> setReminderTime(int hour, int minute) async {
+    _reminderHour = hour.clamp(0, 23);
+    _reminderMinute = minute.clamp(0, 59);
     notifyListeners();
-    unawaited(_prefs?.setStringList(_kBookmarks, _bookmarks.toList()));
-    unawaited(_prefs?.setString(_kBookmarkTags, jsonEncode(_bookmarkTags)));
+    unawaited(_prefs?.setInt(_kReminderHour, _reminderHour));
+    unawaited(_prefs?.setInt(_kReminderMinute, _reminderMinute));
+    if (_reminderEnabled) {
+      await _rescheduleActiveReminder();
+    }
+  }
+
+  Future<void> _rescheduleActiveReminder() async {
+    await ReminderService.instance.rescheduleExistingReminder(
+      hour: _reminderHour,
+      minute: _reminderMinute,
+      title: strings.reminderNotificationTitle,
+      body: strings.reminderNotificationBody,
+    );
+  }
+
+  void cycleNextTheme() {
+    const presets = GitaThemePreset.values;
+    final idx = presets.indexOf(_themePreset);
+    final next = presets[(idx + 1) % presets.length];
+    setThemePreset(next);
   }
 
   Future<void> setWidgetMode(WidgetSyncMode mode) async {
@@ -543,6 +622,8 @@ class GitaController extends ChangeNotifier {
       language: _language,
       palette: palette,
       repo: _repo,
+      streakCount: _streakCount,
+      readTodayDone: _todayReadCount > 0,
       upcomingQueue: queue,
     );
   }

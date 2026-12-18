@@ -75,37 +75,53 @@ class _StreakSheet extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // Hero streak emblem
-          Container(
-            width: 78,
-            height: 78,
-            decoration: BoxDecoration(
-              color: p.accentSoft,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: p.accent.withValues(alpha: 0.55),
-                width: 1.6,
+          // Hero Little Krishna mascot + streak emblem
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset(
+                'assets/images/little_krishna_mascot.png',
+                width: 96,
+                height: 96,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
               ),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.local_fire_department_rounded,
-                  color: p.accent,
-                  size: 28,
+              const SizedBox(width: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
                 ),
-                Text(
-                  '${controller.streakCount}',
-                  style: TextStyle(
-                    color: p.textPrimary,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    height: 1.0,
+                decoration: BoxDecoration(
+                  color: p.accentSoft,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(
+                    color: p.accent.withValues(alpha: 0.55),
+                    width: 1.5,
                   ),
                 ),
-              ],
-            ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.local_fire_department_rounded,
+                      color: p.accent,
+                      size: 28,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${controller.streakCount}',
+                      style: TextStyle(
+                        color: p.textPrimary,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w900,
+                        height: 1.0,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 10),
           Text(

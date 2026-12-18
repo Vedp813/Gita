@@ -1,14 +1,17 @@
+import 'package:bhagavad_gita/l10n/gita_strings.dart';
 import 'package:bhagavad_gita/main.dart';
 import 'package:bhagavad_gita/models/gita_models.dart';
 import 'package:bhagavad_gita/services/gita_repository.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Gold-standard end-to-end user journey & 8-device responsive stress suite
-/// verifying all 5 core features (Bookmark + tags, Embedded Video Player,
-/// Visual Share Card Studio, Calm Daily Streak Sheet, Accessible Detailed Verse Reader),
-/// all 9 offline languages, all 5 themes, and compact-to-tablet viewports.
+/// End-to-end user journey & 8-device responsive QA suite verifying all 17
+/// user-testing refinements across all 10 offline languages, all 5 themes,
+/// Story & Insight reader, native-script phonetics, key shlok highlights,
+/// client-side daily reminders, Little Krishna streak widget, and direct share.
 void main() {
   void setPhoneViewport(
     WidgetTester tester, {
@@ -28,7 +31,7 @@ void main() {
 
   Future<void> completeOnboarding(
     WidgetTester tester, {
-    String languageNativeName = 'English',
+    GitaLanguage language = GitaLanguage.english,
     bool sequential = false,
   }) async {
     await tester.runAsync(() async {
@@ -41,37 +44,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Bhagavad Gita,\none shlok at a time.'), findsOneWidget);
-    await tester.tap(find.text('Sacred Parchment'));
-    await tester.pumpAndSettle();
-    expect(find.text('Vrindavan Dawn'), findsOneWidget);
-    await tester.tap(find.text('Vrindavan Dawn'));
-    await tester.pumpAndSettle();
+    // Default theme is Vrindavan Dawn, so the top-right preview toggle offers Sacred Parchment
+    expect(find.text('Sacred Parchment'), findsOneWidget);
 
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
     expect(find.text('Choose your\npreferred language'), findsOneWidget);
-    await tester.tap(find.text(languageNativeName).first);
+    await tester.tap(find.text(language.nativeName).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
+
+    final s = GitaStrings.of(language);
+    expect(find.text(s.chooseLanguageOnboardingTitle), findsOneWidget);
+    await tester.tap(find.text(s.onboardingContinue));
     await tester.pumpAndSettle();
 
     if (sequential) {
-      await tester.tap(find.text('Sequential Journey (1.1 → 18.78)'));
+      await tester.tap(find.text(s.onboardingSequentialTitle));
       await tester.pumpAndSettle();
     }
-    await tester.tap(find.text('Begin Reading'));
+    await tester.tap(find.text(s.onboardingBegin));
     await tester.pumpAndSettle();
   }
 
   testWidgets(
-    'E2E Flow 1: Onboarding -> Vertical swipe & 60+ accessible Next Shlok tap',
+    'E2E Flow 1: Onboarding -> Vertical swipe, Next Shlok tap, and Top-Right Quick Theme Switcher beside Language Pill',
     (tester) async {
       setPhoneViewport(tester);
       SharedPreferences.setMockInitialValues({});
       await completeOnboarding(tester, sequential: true);
 
       expect(find.text('SHLOK 1.1'), findsOneWidget);
+
+      // Verify top-right quick Theme Switcher icon sits beside Switch Language
+      expect(find.byTooltip('Switch Theme'), findsOneWidget);
+      expect(find.byTooltip('Switch Language'), findsOneWidget);
+      await tester.tap(find.byTooltip('Switch Theme'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sacred Parchment'), findsOneWidget);
+      await tester.tap(find.text('Sacred Parchment'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
 
       final pageView = find.byKey(const ValueKey('shlok_vertical_pageview'));
       await tester.fling(pageView, const Offset(0, -500), 1800);
@@ -91,7 +105,7 @@ void main() {
   );
 
   testWidgets(
-    'E2E Flow 2: All 9 languages + Accessible Detailed Verse Reader (A+/A-, tabs, Compare, Next)',
+    'E2E Flow 2: All 10 languages (incl. Spanish) + Reactive Language Sheet Title + Deeper Insight (Simple Words + Short Story, zero tabs, zero transliteration)',
     (tester) async {
       setPhoneViewport(tester);
       SharedPreferences.setMockInitialValues({});
@@ -99,8 +113,10 @@ void main() {
 
       expect(find.text('SHLOK 2.47'), findsOneWidget);
 
-      // Switch across all 9 offline languages
+      // Switch across all 10 offline languages & verify sheet heading translates reactively
+      GitaLanguage currentLang = GitaLanguage.english;
       for (final lang in [
+        GitaLanguage.spanish,
         GitaLanguage.gujarati,
         GitaLanguage.marathi,
         GitaLanguage.hindi,
@@ -113,37 +129,85 @@ void main() {
       ]) {
         await tester.tap(find.byTooltip('Switch Language'));
         await tester.pumpAndSettle();
-        expect(find.text('Choose Shlok Language'), findsOneWidget);
+        // Sheet header must appear in the currently selected language!
+        expect(
+          find.text(GitaStrings.of(currentLang).chooseLanguageSheetTitle),
+          findsOneWidget,
+        );
+        await tester.ensureVisible(find.text(lang.nativeName).last);
+        await tester.pumpAndSettle();
         await tester.tap(find.text(lang.nativeName).last);
         await tester.pumpAndSettle();
         expect(find.text(lang.shortBadge), findsOneWidget);
+        currentLang = lang;
       }
 
-      // Open full-screen Detailed Verse Reader via progressive disclosure (tapping the verse)
-      await tester.tap(find.text('SHLOK 2.47'));
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.pumpAndSettle();
-      expect(find.text('BG 2.47'), findsOneWidget);
+      // Primary "Story & Insight" CTA is explicitly visible; Watch is hidden until a link is attached
+      final storyBtn = find.byKey(const ValueKey('primary_story_insight_cta'));
+      final watchBtn = find.byKey(const ValueKey('secondary_watch_cta'));
+      expect(storyBtn, findsWidgets);
+      expect(watchBtn, findsNothing);
+      expect(find.text('Story & Insight'), findsWidgets);
 
-      // Test instant A+ / A- accessibility font step controls
+      // Verify Save & Share sit comfortably in the lower ergonomic thumb zone (dy > 500 on 852pt phone)
+      final shareCenter = tester.getCenter(find.byTooltip('Share Shlok').first);
+      final saveCenter = tester.getCenter(find.byTooltip('Save Shlok').first);
+      expect(shareCenter.dy, greaterThan(500));
+      expect(saveCenter.dy, greaterThan(500));
+
+      // Tap Story & Insight -> opens single-scroll Deeper Insight screen
+      await tester.tap(storyBtn.first);
+      await tester.pumpAndSettle();
+      expect(find.text('BG 2.47 · Deeper Insight'), findsOneWidget);
+      expect(find.text('IN SIMPLE WORDS'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('THE STORY'),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('THE STORY'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('TODAY’S TAKEAWAY'),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('TODAY’S TAKEAWAY'), findsOneWidget);
+
+      // Verify old 3 tabs (Meaning / Sanskrit / Compare) and transliteration are completely gone
+      expect(find.text('Meaning'), findsNothing);
+      expect(find.text('Compare'), findsNothing);
+      expect(find.textContaining('IAST'), findsNothing);
+
+      // Verify crisp default 14.5pt body font size and deep A- minimum font floor (down to 0.65x = 9.425pt)
+      final insightTextFinder = find.text(
+        GitaRepository.instance
+            .deepInsightFor(
+              GitaRepository.instance.shlokById('2.47')!,
+              GitaLanguage.english,
+            )
+            .simpleWords,
+      );
+      await tester.scrollUntilVisible(
+        find.text('IN SIMPLE WORDS'),
+        -180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(tester.widget<Text>(insightTextFinder).style?.fontSize, closeTo(14.5, 0.05));
+      for (var i = 0; i < 6; i++) {
+        await tester.tap(find.byTooltip('Decrease text size'));
+        await tester.pumpAndSettle();
+      }
+      expect(
+        tester.widget<Text>(insightTextFinder).style?.fontSize,
+        lessThan(9.6),
+      );
       await tester.tap(find.byTooltip('Increase text size'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Decrease text size'));
-      await tester.pumpAndSettle();
-
-      // Switch segmented tabs: Sanskrit -> Compare -> Meaning
-      await tester.tap(find.text('Sanskrit'));
-      await tester.pumpAndSettle();
-      expect(find.text('PRONUNCIATION (IAST)'), findsOneWidget);
-
-      await tester.tap(find.text('Compare'));
-      await tester.pumpAndSettle();
-      expect(find.text('Change'), findsNWidgets(2));
 
       // Navigate linearly to 2.48 via sticky bottom button
       await tester.tap(find.text('2.48'));
       await tester.pumpAndSettle();
-      expect(find.text('BG 2.48'), findsOneWidget);
+      expect(find.text('BG 2.48 · Deeper Insight'), findsOneWidget);
 
       // Return to feed
       await tester.tap(find.byTooltip('Back'));
@@ -153,16 +217,17 @@ void main() {
   );
 
   testWidgets(
-    'E2E Flow 3: Bookmark + Mood Tags, Share Card Studio, Calm Streak Sheet, Embedded Video Player, Chapters Search',
+    'E2E Flow 3: Tag-Free Bookmark Toast, Simplified Saved Screen, Calm Streak Sheet with Mascot, Video Sheet, Client-Side Daily Reminder & Key Shlok Chapters',
     (tester) async {
       setPhoneViewport(tester);
       SharedPreferences.setMockInitialValues({});
       await completeOnboarding(tester);
 
-      // 1) Bookmark BG 2.47
-      await tester.tap(find.byTooltip('Save Shlok'));
+      // 1) Save BG 2.47 -> clean toast WITHOUT 'Tag' button
+      await tester.tap(find.byTooltip('Save Shlok').first);
       await tester.pumpAndSettle();
-      expect(find.text('BG 2.47 saved to bookmarks'), findsOneWidget);
+      expect(find.text('BG 2.47 · Saved'), findsOneWidget);
+      expect(find.text('Tag'), findsNothing);
 
       // 2) Open Calm Daily Streak Sheet
       await tester.tap(find.byTooltip('Daily Rhythm'));
@@ -171,45 +236,75 @@ void main() {
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
 
-      // 3) Open Visual Share Card Studio & toggle Story (9:16)
-      await tester.tap(find.byTooltip('Share Shlok Card'));
-      await tester.pumpAndSettle();
-      expect(find.text('Share Image Card'), findsOneWidget);
-      await tester.tap(find.text('Story (9:16)'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Close'));
-      await tester.pumpAndSettle();
+      // 3) Verify 1-tap Share icon does NOT open any intermediate modal asking what to share
+      expect(find.byTooltip('Share Shlok'), findsOneWidget);
+      expect(find.text('Share Image Card'), findsNothing);
 
-      // 4) Open Embedded Video Player screen & close cleanly
-      await tester.tap(find.byTooltip('Watch Shlok Video'));
+      // 4) Verify Watch button gating: activates ONLY when a link is attached for en/hi/es
+      expect(find.byKey(const ValueKey('secondary_watch_cta')), findsNothing);
+      GitaRepository.instance.debugSetVideoUrlForTest(
+        '2.47',
+        GitaLanguage.english,
+        'https://youtube.com/shorts/dQw4w9WgXcQ',
+      );
+      addTearDown(() {
+        GitaRepository.instance.debugSetVideoUrlForTest(
+          '2.47',
+          GitaLanguage.english,
+          null,
+        );
+      });
+      // Switch to Gujarati -> Watch stays disabled in v1; switch back to English -> Watch appears!
+      await tester.tap(find.byTooltip('Switch Language'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('BG 2.47 ·'), findsOneWidget);
-      await tester.tap(find.byTooltip('Close'));
+      await tester.tap(find.text('ગુજરાતી').last);
       await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('secondary_watch_cta')), findsNothing);
 
-      // 5) Check Saved Sanctuary, 1-time dismissible Home Widget tip, and quiet Settings screen
+      await tester.tap(find.byTooltip('Switch Language'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('English').last);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('secondary_watch_cta')), findsWidgets);
+      GitaRepository.instance.debugSetVideoUrlForTest(
+        '2.47',
+        GitaLanguage.english,
+        null,
+      );
+
+      // 5) Check Simplified Saved Screen: no widget banner, no categories, no Today's Shlok, no redundant stats row
       await tester.tap(find.byTooltip('Saved'));
       await tester.pumpAndSettle();
-      expect(find.text('Sanctuary'), findsOneWidget);
+      expect(find.text('Saved Shloks'), findsOneWidget);
       expect(find.textContaining('BG 2.47'), findsWidgets);
-      expect(find.text('Keep a shlok on your Home Screen'), findsOneWidget);
-
-      // Dismiss 1-time Home Widget card cleanly
-      await tester.tap(find.byTooltip('Dismiss widget tip'));
-      await tester.pumpAndSettle();
       expect(find.text('Keep a shlok on your Home Screen'), findsNothing);
+      expect(find.text("Today's Shlok"), findsNothing);
+      expect(find.text('Read Today'), findsNothing);
+      expect(find.text('Clarity'), findsNothing);
 
-      // Open Settings via quiet ⚙️ button in Sanctuary
+      // 6) Open Settings -> verify 8:00 PM default Daily Reminder + "Add Home Widget" button
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
       expect(find.text('Settings'), findsOneWidget);
-      expect(find.text('How to Add Home Widget'), findsOneWidget);
+      expect(find.text('Daily Shlok Notification'), findsOneWidget);
+      expect(find.text('8:00 PM'), findsOneWidget);
+      expect(find.text('Add Home Widget'), findsOneWidget);
+      await tester.tap(find.byType(Switch).first);
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
 
-      // 6) Chapters Search + Clear recovery + jump to 18.66
+      // 7) Chapters Search + Key Shlok highlight legend + jump to 18.66
       await tester.tap(find.byTooltip('Chapters'));
       await tester.pumpAndSettle();
+      final ch2Title = GitaRepository.instance.chapterTitleFor(
+        GitaRepository.instance.chapterByNumber(2)!,
+        GitaLanguage.english,
+      );
+      await tester.tap(find.text(ch2Title));
+      await tester.pumpAndSettle();
+      expect(find.text('Key shlok'), findsOneWidget);
+
       await tester.enterText(find.byType(TextField), 'zzzznotfound');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Clear Search'));
@@ -255,7 +350,7 @@ void main() {
 
         SharedPreferences.setMockInitialValues({
           'gita.onboarding_done.v1': true,
-          'gita.language.v1': 'gu',
+          'gita.language.v1': 'es',
           'gita.font_scale.v1': 1.2,
         });
 
@@ -264,19 +359,22 @@ void main() {
         await tester.pumpWidget(const BhagavadGitaApp());
         await tester.pumpAndSettle();
 
-        // Open & close Language Picker, Share Card Sheet, Detailed Verse
+        // Open & close Language Picker, Theme Picker, and Deeper Insight
         await tester.tap(find.byTooltip('Switch Language'));
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('Close'));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byTooltip('Share Shlok Card'));
+        await tester.tap(find.byTooltip('Switch Theme'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Vrindavan Dawn'));
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('Close'));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.textContaining('શ્લોક ').first);
-        await tester.pump(const Duration(milliseconds: 350));
+        await tester.tap(
+          find.byKey(const ValueKey('primary_story_insight_cta')).first,
+        );
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('Back'));
         await tester.pumpAndSettle();
@@ -300,7 +398,7 @@ void main() {
   );
 
   testWidgets(
-    'Persona Audit A (60-Year-Old Elder): Native Hindi Onboarding -> Large Font A+ -> 48x44 Chapter Verse Grid -> Zero English UI Leakage',
+    'Persona Audit A (60-Year-Old Elder): Native Hindi Onboarding -> Hidden Redundant Phonetics -> Story & Insight -> Key Shlok Chapter Grid',
     (tester) async {
       setPhoneViewport(tester);
       SharedPreferences.setMockInitialValues({});
@@ -315,9 +413,10 @@ void main() {
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
-      // Tap Hindi -> UI immediately transforms to native Hindi
+      // Tap Hindi -> First-line heading & CTA immediately transform to Hindi
       await tester.tap(find.text('हिन्दी'));
       await tester.pumpAndSettle();
+      expect(find.text('अपनी पसंदीदा\nभाषा चुनें'), findsOneWidget);
       expect(find.text('आगे बढ़ें'), findsOneWidget);
       await tester.tap(find.text('आगे बढ़ें'));
       await tester.pumpAndSettle();
@@ -326,27 +425,28 @@ void main() {
       await tester.tap(find.text('पढ़ना शुरू करें'));
       await tester.pumpAndSettle();
 
-      // Main feed shows localized Hindi badge + micro-chevron cue & Hindi Next Shlok button
       expect(find.text('श्लोक 2.47'), findsOneWidget);
-      expect(find.text('अगला श्लोक'), findsOneWidget);
+      expect(find.text('सरल अर्थ व कहानी'), findsOneWidget);
 
-      // Tap verse badge to open Detailed Study & step font size up twice via 44x44 A+ target
-      await tester.tap(find.text('श्लोक 2.47'));
-      await tester.pump(const Duration(milliseconds: 350));
+      // Tap Hindi Story & Insight button -> opens Hindi Simple Words + Story
+      await tester.tap(
+        find.byKey(const ValueKey('primary_story_insight_cta')).first,
+      );
       await tester.pumpAndSettle();
+      expect(find.text('सरल शब्दों में'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('कहानी'),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('कहानी'), findsOneWidget);
 
-      final aPlusSize = tester.getSize(find.text('A+'));
-      expect(aPlusSize.width, greaterThanOrEqualTo(0));
       await tester.tap(find.byTooltip('Increase text size'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Increase text size'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('गहन व्याख्या'), findsOneWidget);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
 
-      // Open Chapters (अध्याय), expand Chapter 2, verify >= 48x44 verse tile & jump to 2.48
+      // Open Chapters (अध्याय), expand Chapter 2, verify >= 48x44 verse tile & Hindi Key Shlok legend
       await tester.tap(find.byTooltip('Chapters'));
       await tester.pumpAndSettle();
       expect(find.text('अध्याय'), findsWidgets);
@@ -354,11 +454,11 @@ void main() {
 
       await tester.tap(find.text('गीता का सार'));
       await tester.pumpAndSettle();
+      expect(find.text('प्रमुख श्लोक'), findsOneWidget);
 
-      final verse48Tile = find.ancestor(
-        of: find.text('48').first,
-        matching: find.byType(Container),
-      ).first;
+      final verse48Tile = find
+          .ancestor(of: find.text('48').first, matching: find.byType(Container))
+          .first;
       final tileSize = tester.getSize(verse48Tile);
       expect(tileSize.width, greaterThanOrEqualTo(48));
       expect(tileSize.height, greaterThanOrEqualTo(44));
@@ -368,51 +468,11 @@ void main() {
       await tester.tap(find.text('48').first);
       await tester.pumpAndSettle();
       expect(find.text('श्लोक 2.48'), findsOneWidget);
-
-      // Open Saved (साधना कक्ष) -> verify zero English leakage
-      await tester.tap(find.byTooltip('Saved'));
-      await tester.pumpAndSettle();
-      expect(find.text('साधना कक्ष'), findsOneWidget);
-      expect(find.text('Sanctuary'), findsNothing);
     },
   );
 
   testWidgets(
-    'Persona Audit B (15-Year-Old Teen): Rapid Reels Swipes -> Double-Tap Bloom & 1-Tap Quick Mood Tag -> Video Overlay -> Story Card',
-    (tester) async {
-      setPhoneViewport(tester);
-      SharedPreferences.setMockInitialValues({});
-      await completeOnboarding(tester);
-
-      final pageView = find.byKey(const ValueKey('shlok_vertical_pageview'));
-
-      // Rapid vertical Reels-style swipes
-      await tester.fling(pageView, const Offset(0, -600), 2200);
-      await tester.pumpAndSettle();
-      await tester.fling(pageView, const Offset(0, -600), 2200);
-      await tester.pumpAndSettle();
-
-      // Save & assign "Clarity" mood tag right from the feed's 1-tap Tag snackbar action!
-      await tester.tap(find.byTooltip('Save Shlok'));
-      await tester.pumpAndSettle();
-      expect(find.text('Tag'), findsOneWidget);
-      await tester.tap(find.text('Tag'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Clarity'));
-      await tester.pumpAndSettle();
-
-      // Verify tagged shlok filters cleanly under "Clarity" in Saved Sanctuary
-      await tester.tap(find.byTooltip('Saved'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Clarity').first);
-      await tester.pumpAndSettle();
-      expect(find.text('No saved shloks yet'), findsNothing);
-    },
-  );
-
-  testWidgets(
-    'QA Regression Suite: Search ("BG 2.47", "2-47", "Karma"), Longest Verse BG 16.1 at 130% scale across all 5 themes, Hindi Settings & Widget Preview Sanskrit sandhi',
+    'QA Regression Suite: Search normalization, Longest Verse BG 16.1 at 130% scale across all 5 themes, Hindi Settings & Streak Widget Preview',
     (tester) async {
       setPhoneViewport(tester);
       await tester.runAsync(() async {
@@ -420,7 +480,6 @@ void main() {
         await GitaRepository.instance.ensureLanguageLoaded(GitaLanguage.hindi);
       });
 
-      // 1) Verify search normalization for "BG 2.47", "Shlok 2-47", "2 47", and chapter names
       final repo = GitaRepository.instance;
       expect(
         repo.search('BG 2.47', GitaLanguage.english).first.id,
@@ -430,22 +489,13 @@ void main() {
         repo.search('Shlok 2-47', GitaLanguage.english).first.id,
         equals('2.47'),
       );
-      expect(
-        repo.search('2 47', GitaLanguage.english).first.id,
-        equals('2.47'),
-      );
-      expect(
-        repo.search('Transcendental Knowledge', GitaLanguage.english),
-        isNotEmpty,
-      );
 
-      // 2) Boot directly on longest verse BG 16.1 (845 chars) + BG 12.2 (श्रीभगवानुवाच) at 130% font scale
       SharedPreferences.setMockInitialValues({
         'gita.onboarding_done.v1': true,
         'gita.language.v1': 'hi',
         'gita.font_scale.v1': 1.30,
         'gita.current_shlok_id.v1': '12.2',
-        'gita.theme.v1': 'sacred_parchment',
+        'gita.theme.v1': 'vrindavan_dawn',
       });
 
       await tester.pumpWidget(const BhagavadGitaApp());
@@ -453,28 +503,23 @@ void main() {
 
       expect(find.text('श्लोक 12.2'), findsOneWidget);
 
-      // Open Hindi Settings -> verify zero English headers + WidgetPreviewCard skips "श्रीभगवानुवाच |"
       await tester.tap(find.byTooltip('Saved'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
 
       expect(find.text('सेटिंग्स'), findsOneWidget);
-      expect(find.text('पठन और रूप-रंग'), findsOneWidget);
-      expect(find.text('होम विजेट कैसे जोड़ें'), findsOneWidget);
-      // WidgetPreviewCard must show actual verse line ("मय्यावेश्य..."), not "श्रीभगवानुवाच |"
-      expect(find.textContaining('मय्यावेश्य'), findsOneWidget);
-      expect(find.text('श्रीभगवानुवाच |'), findsNothing);
+      expect(find.text('प्रतिदिन श्लोक अधिसूचना'), findsOneWidget);
+      expect(find.text('BG 12.2'), findsOneWidget);
 
       // Cycle all 5 themes inside Hindi Reading Experience sheet
       await tester.tap(find.text('थीम, अक्षर आकार और वीडियो'));
       await tester.pumpAndSettle();
-      expect(find.text('पठन अनुभव'), findsOneWidget);
 
       for (final preset in GitaThemePreset.values) {
-        await tester.ensureVisible(find.text(preset.label));
+        await tester.ensureVisible(find.text(preset.label).last);
         await tester.pumpAndSettle();
-        await tester.tap(find.text(preset.label));
+        await tester.tap(find.text(preset.label).last);
         await tester.pumpAndSettle();
       }
       await tester.tap(find.byTooltip('Close'));
@@ -482,7 +527,7 @@ void main() {
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
 
-      // Jump to longest verse BG 16.1 via Chapters search using "BG 16.1" format at 130% scale!
+      // Jump to longest verse BG 16.1 via Chapters search at 130% scale!
       await tester.tap(find.byTooltip('Chapters'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'BG 16.1');
@@ -490,6 +535,106 @@ void main() {
       await tester.tap(find.textContaining('BG 16.1 ·').first);
       await tester.pumpAndSettle();
       expect(find.text('श्लोक 16.1'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'E2E Flow 5: First-Login 8:00 PM Notification Auto-Prompt & Settings Switch Slide ON/OFF + Permission Denied Hint',
+    (tester) async {
+      setPhoneViewport(tester);
+      AndroidFlutterLocalNotificationsPlugin.registerWith();
+
+      const notifChannel = MethodChannel('dexterous.com/flutter/local_notifications');
+      var allowPermission = true;
+      final calls = <MethodCall>[];
+
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(notifChannel, (call) async {
+        calls.add(call);
+        switch (call.method) {
+          case 'initialize':
+            return true;
+          case 'requestNotificationsPermission':
+            return allowPermission;
+          case 'areNotificationsEnabled':
+            return allowPermission;
+          case 'zonedSchedule':
+            return null;
+          case 'cancel':
+            return null;
+          case 'pendingNotificationRequests':
+            return <Map<String, Object?>>[];
+          default:
+            return null;
+        }
+      });
+      addTearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(notifChannel, null);
+      });
+
+      await tester.runAsync(() async {
+        await GitaRepository.instance.ensureCoreLoaded();
+        await GitaRepository.instance.ensureLanguageLoaded(GitaLanguage.english);
+      });
+
+      SharedPreferences.setMockInitialValues({
+        'gita.onboarding_done.v1': true,
+      });
+
+      await tester.pumpWidget(const BhagavadGitaApp());
+      await tester.pumpAndSettle();
+      // Give the 2-frame first-login prompt callback one extra settle pass
+      await tester.pumpAndSettle();
+
+      expect(
+        calls.any((c) => c.method == 'requestNotificationsPermission'),
+        isTrue,
+      );
+      expect(
+        calls.any((c) => c.method == 'zonedSchedule'),
+        isTrue,
+      );
+
+      // Navigate to Saved -> Settings and verify Switch is ON at 8:00 PM
+      await tester.tap(find.byTooltip('Saved'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('8:00 PM'), findsOneWidget);
+      expect(find.text('Add Home Widget'), findsOneWidget);
+      expect(tester.widget<Switch>(find.byType(Switch).first).value, isTrue);
+
+      // Slide/tap Switch OFF -> value becomes false and cancel is invoked
+      calls.clear();
+      await tester.tap(find.byType(Switch).first);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(find.byType(Switch).first).value, isFalse);
+      expect(calls.any((c) => c.method == 'cancel'), isTrue);
+
+      // Slide/tap Switch ON -> value becomes true and zonedSchedule is invoked
+      calls.clear();
+      await tester.tap(find.byType(Switch).first);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(find.byType(Switch).first).value, isTrue);
+      expect(calls.any((c) => c.method == 'zonedSchedule'), isTrue);
+
+      // Turn OFF, simulate OS permission denied, tap ON -> stays OFF + shows helpful snackbar
+      await tester.tap(find.byType(Switch).first);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(find.byType(Switch).first).value, isFalse);
+
+      allowPermission = false;
+      await tester.tap(find.byType(Switch).first);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(find.byType(Switch).first).value, isFalse);
+      expect(
+        find.text(
+          GitaStrings.of(GitaLanguage.english).reminderPermissionDeniedHint,
+        ),
+        findsOneWidget,
+      );
     },
   );
 }

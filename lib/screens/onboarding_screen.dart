@@ -197,7 +197,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   onPageChanged: (i) => setState(() => _step = i),
                   children: [
                     _buildWelcomePage(p),
-                    _buildLanguagePage(p),
+                    _buildLanguagePage(p, s),
                     _buildRhythmPage(p, s),
                   ],
                 ),
@@ -219,9 +219,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                     ),
                     child: Text(
-                      _step == 2
-                          ? s.onboardingBegin
-                          : (_step == 1 ? s.onboardingContinue : 'Continue'),
+                      _step == 2 ? s.onboardingBegin : s.onboardingContinue,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -253,25 +251,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
-                  width: 84,
-                  height: 84,
+                  width: 148,
+                  height: 148,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: p.accentSoft,
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: p.accent.withValues(alpha: 0.45),
-                      width: 1.5,
+                    gradient: RadialGradient(
+                      colors: [
+                        p.accent.withValues(alpha: p.isDark ? 0.22 : 0.16),
+                        p.accent.withValues(alpha: 0.0),
+                      ],
                     ),
                   ),
-                  child: Center(
-                    child: Text(
-                      'ॐ',
-                      style: TextStyle(
-                        color: p.accent,
-                        fontSize: 40,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                  child: Image.asset(
+                    'assets/images/little_krishna_mascot.png',
+                    width: 138,
+                    height: 138,
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.high,
                   ),
                 ),
                 const SizedBox(height: 26),
@@ -309,7 +306,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     _FeatureChip(
                       icon: Icons.translate_rounded,
-                      label: '9 Languages',
+                      label: '10 Languages',
                       palette: p,
                     ),
                     _FeatureChip(
@@ -327,7 +324,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _buildLanguagePage(GitaPalette p) {
+  Widget _buildLanguagePage(GitaPalette p, GitaStrings s) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
@@ -335,10 +332,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         children: [
           const SizedBox(height: 12),
           Text(
-            'Choose your\npreferred language',
+            s.chooseLanguageOnboardingTitle,
             style: TextStyle(
               color: p.textPrimary,
-              fontSize: 27,
+              fontSize: 26,
               height: 1.2,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.5,
@@ -346,10 +343,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Read all 18 chapters and 701 shloks in your preferred language. You can switch languages anytime with one tap.',
+            s.chooseLanguageSubtitle,
             style: TextStyle(
               color: p.textSecondary,
-              fontSize: 14,
+              fontSize: 13.5,
               height: 1.45,
             ),
           ),
@@ -370,6 +367,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   onTap: () {
                     HapticFeedback.selectionClick();
                     setState(() => _selectedLanguage = lang);
+                    widget.controller.setLanguage(lang);
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
