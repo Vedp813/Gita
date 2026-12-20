@@ -196,7 +196,7 @@ void main() {
       await ctrl.init();
       final caption = DirectShareService.buildShareCaption(ctrl, bg247);
       expect(caption, contains('Deeper Insight · BG 2.47'));
-      expect(caption, contains('Read the full story on gita:'));
+      expect(caption, contains('Read the full story on Gita:'));
       expect(caption, contains(DirectShareService.playStoreUrl));
       expect(caption.contains(bg247.sanskrit), isFalse);
       expect(caption.contains('—'), isFalse);

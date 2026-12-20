@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../models/gita_models.dart';
 import '../services/gita_controller.dart';
 import '../widgets/ambient_canvas.dart';
+import '../widgets/completion_badge_screen.dart';
 
 /// All 18 chapters with reading progress, harmonious subordinate typography,
 /// minimalist Key Shlok border highlights, and instant full-text search.
@@ -87,27 +88,142 @@ class _ChaptersScreenState extends State<ChaptersScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: p.accentSoft,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          '${(c.overallProgress * 100).round()}%',
-                          style: TextStyle(
-                            color: p.accent,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
+                      GestureDetector(
+                        onTap: c.isAllChaptersCompleted
+                            ? () {
+                                HapticFeedback.selectionClick();
+                                showCompletionBadgeScreen(context, c);
+                              }
+                            : null,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 11,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: c.isAllChaptersCompleted
+                                ? p.accent
+                                : p.accentSoft,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (c.isAllChaptersCompleted) ...[
+                                Icon(
+                                  Icons.workspace_premium_rounded,
+                                  size: 14,
+                                  color: p.isDark
+                                      ? const Color(0xFF140E07)
+                                      : Colors.white,
+                                ),
+                                const SizedBox(width: 4),
+                              ],
+                              Text(
+                                '${(c.overallProgress * 100).round()}%',
+                                style: TextStyle(
+                                  color: c.isAllChaptersCompleted
+                                      ? (p.isDark
+                                          ? const Color(0xFF140E07)
+                                          : Colors.white)
+                                      : p.accent,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
+
+                // Earned All-Chapters Completion Badge Card (shown once all 18 chapters are read)
+                if (c.isAllChaptersCompleted && _query.trim().isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
+                    child: InkWell(
+                      key: const ValueKey('earned_completion_badge_banner'),
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        showCompletionBadgeScreen(context, c);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              p.accent.withValues(alpha: p.isDark ? 0.22 : 0.16),
+                              p.surface,
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: p.accent.withValues(alpha: 0.72),
+                            width: 1.3,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: p.accent,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.workspace_premium_rounded,
+                                color: p.isDark
+                                    ? const Color(0xFF140E07)
+                                    : Colors.white,
+                                size: 24,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    st.completionBadgeBannerTitle,
+                                    style: TextStyle(
+                                      color: p.textPrimary,
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    st.completionBadgeBannerSubtitle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: p.textMuted,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              color: p.accent,
+                              size: 22,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
 
                 // Search bar
                 Padding(

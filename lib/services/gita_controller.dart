@@ -45,6 +45,8 @@ class GitaController extends ChangeNotifier {
   static const _kReminderHour = 'gita.reminder_hour.v2';
   static const _kReminderMinute = 'gita.reminder_minute.v2';
   static const _kFirstLoginNotifPrompted = 'gita.first_login_notif_prompted.v1';
+  static const _kCompletionBadgeCelebrated =
+      'gita.completion_badge_celebrated.v1';
 
   SharedPreferences? _prefs;
 
@@ -70,6 +72,7 @@ class GitaController extends ChangeNotifier {
 
   final Set<String> _bookmarks = {};
   final Set<String> _readIds = {};
+  final List<int> _readCountByChapter = List<int>.filled(19, 0);
   final Set<String> _openedDates = {};
   int _streakCount = 1;
   int _longestStreak = 1;
@@ -79,6 +82,8 @@ class GitaController extends ChangeNotifier {
   int _reminderHour = 20;
   int _reminderMinute = 0;
   bool _firstLoginNotifPrompted = false;
+  bool _completionBadgeCelebrated = false;
+  bool _pendingCompletionCelebration = false;
 
   int _jumpRevision = 0;
   int _externalJumpRevision = 0;
@@ -131,6 +136,36 @@ class GitaController extends ChangeNotifier {
   double get overallProgress =>
       allShloks.isEmpty ? 0 : (_readIds.length / allShloks.length).clamp(0, 1);
 
+  bool isChapterCompleted(int chapterNum) {
+    final ch = _repo.chapterByNumber(chapterNum);
+    if (ch == null || ch.versesCount <= 0) return false;
+    return readCountForChapter(chapterNum) >= ch.versesCount;
+  }
+
+  int get completedChaptersCount {
+    if (chapters.isEmpty) return 0;
+    var count = 0;
+    for (final ch in chapters) {
+      if (_readCountByChapter[ch.chapter] >= ch.versesCount) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  bool get isAllChaptersCompleted =>
+      chapters.isNotEmpty && completedChaptersCount >= chapters.length;
+
+  bool get pendingCompletionCelebration => _pendingCompletionCelebration;
+
+  bool consumeCompletionCelebration() {
+    if (!_pendingCompletionCelebration) return false;
+    _pendingCompletionCelebration = false;
+    _completionBadgeCelebrated = true;
+    unawaited(_prefs?.setBool(_kCompletionBadgeCelebrated, true));
+    return true;
+  }
+
   /// Returns the last 7 calendar days (oldest -> today) with whether the user opened the app.
   List<({DateTime date, bool opened})> get last7DaysRhythm {
     final now = DateTime.now();
@@ -162,8 +197,20 @@ class GitaController extends ChangeNotifier {
       _repo.deepInsightFor(shlok, lang ?? _language);
 
   int readCountForChapter(int chapter) {
-    final verses = _repo.shloksForChapter(chapter);
-    return verses.where((s) => _readIds.contains(s.id)).length;
+    if (chapter < 1 || chapter >= _readCountByChapter.length) return 0;
+    return _readCountByChapter[chapter];
+  }
+
+  void _recomputeChapterReadCounts() {
+    _readCountByChapter.fillRange(0, _readCountByChapter.length, 0);
+    for (final id in _readIds) {
+      final s = _repo.shlokById(id);
+      if (s != null &&
+          s.chapter >= 1 &&
+          s.chapter < _readCountByChapter.length) {
+        _readCountByChapter[s.chapter]++;
+      }
+    }
   }
 
   String translationFor(GitaShlok shlok, [GitaLanguage? lang]) =>
@@ -181,9 +228,6 @@ class GitaController extends ChangeNotifier {
     return _repo.chapterSummaryFor(ch, lang ?? _language);
   }
 
-  String? commentaryFor(GitaShlok shlok, [GitaLanguage? lang]) =>
-      _repo.commentaryFor(shlok, lang ?? _language);
-
   String? videoUrlFor(GitaShlok shlok, [GitaLanguage? lang]) =>
       _repo.videoUrlFor(shlok, lang ?? _language);
 
@@ -198,21 +242,25 @@ class GitaController extends ChangeNotifier {
 
   List<GitaShlok> search(String query) => _repo.search(query, _language);
 
-  /// Sequential adjacent verse helpers for the accessible Detailed Verse Reader.
+  /// O(1) sequential adjacent verse helpers for the accessible Detailed Verse Reader.
   GitaShlok? previousSequentialShlok(GitaShlok shlok) {
-    final idx = _repo.shloks.indexWhere((s) => s.id == shlok.id);
+    final idx = _repo.sequentialIndexOf(shlok.id);
     if (idx <= 0) return null;
     return _repo.shloks[idx - 1];
   }
 
   GitaShlok? nextSequentialShlok(GitaShlok shlok) {
-    final idx = _repo.shloks.indexWhere((s) => s.id == shlok.id);
+    final idx = _repo.sequentialIndexOf(shlok.id);
     if (idx < 0 || idx >= _repo.shloks.length - 1) return null;
     return _repo.shloks[idx + 1];
   }
 
   Future<void> init() async {
-    _prefs = await SharedPreferences.getInstance();
+    final boot = await Future.wait<dynamic>([
+      SharedPreferences.getInstance(),
+      _repo.ensureCoreLoaded(),
+    ]);
+    _prefs = boot[0] as SharedPreferences;
     final p = _prefs!;
 
     _onboardingDone = p.getBool(_kOnboardingDone) ?? false;
@@ -249,12 +297,16 @@ class GitaController extends ChangeNotifier {
     _reminderHour = (p.getInt(_kReminderHour) ?? 20).clamp(0, 23);
     _reminderMinute = (p.getInt(_kReminderMinute) ?? 0).clamp(0, 59);
     _firstLoginNotifPrompted = p.getBool(_kFirstLoginNotifPrompted) ?? false;
+    _completionBadgeCelebrated =
+        p.getBool(_kCompletionBadgeCelebrated) ?? false;
 
     _refreshStreak(p);
 
     await _repo.ensureLanguageLoaded(_language);
-    if (_secondaryLanguage != _language) {
-      await _repo.ensureLanguageLoaded(_secondaryLanguage);
+
+    _recomputeChapterReadCounts();
+    if (isAllChaptersCompleted && !_completionBadgeCelebrated) {
+      _pendingCompletionCelebration = true;
     }
 
     _rebuildFeed(targetShlokId: _currentShlokId);
@@ -366,7 +418,6 @@ class GitaController extends ChangeNotifier {
     }
 
     await _repo.ensureLanguageLoaded(_language);
-    await _repo.ensureLanguageLoaded(_secondaryLanguage);
     final startId =
         selectedOrder == FeedOrderMode.sequential ? '1.1' : '2.47';
     _rebuildFeed(targetShlokId: startId);
@@ -395,9 +446,17 @@ class GitaController extends ChangeNotifier {
   }
 
   void _recordRead(String shlokId, {required bool persist}) {
+    final shlok = _repo.shlokById(shlokId);
+    if (shlok == null) return;
     final added = _readIds.add(shlokId);
     if (added) {
+      if (shlok.chapter >= 1 && shlok.chapter < _readCountByChapter.length) {
+        _readCountByChapter[shlok.chapter]++;
+      }
       _todayReadCount++;
+      if (isAllChaptersCompleted && !_completionBadgeCelebrated) {
+        _pendingCompletionCelebration = true;
+      }
       if (persist && _prefs != null) {
         _prefs!.setStringList(_kReadIds, _readIds.toList());
         _prefs!.setInt(_kTodayReadCount, _todayReadCount);

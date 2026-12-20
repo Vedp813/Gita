@@ -134,6 +134,7 @@ class GitaChapter {
     required this.titleHi,
     required this.summaryEn,
     required this.summaryHi,
+    required this.searchBlob,
   });
 
   final int chapter;
@@ -144,17 +145,24 @@ class GitaChapter {
   final String titleHi;
   final String summaryEn;
   final String summaryHi;
+  final String searchBlob;
 
   factory GitaChapter.fromJson(Map<String, dynamic> json) {
+    final sanskritName = (json['sanskrit_name'] ?? '').toString();
+    final transliteration = (json['transliteration'] ?? '').toString();
+    final titleEn = (json['title_en'] ?? '').toString();
+    final titleHi = (json['title_hi'] ?? '').toString();
     return GitaChapter(
       chapter: (json['chapter'] as num).toInt(),
       versesCount: (json['verses_count'] as num).toInt(),
-      sanskritName: (json['sanskrit_name'] ?? '').toString(),
-      transliteration: (json['transliteration'] ?? '').toString(),
-      titleEn: (json['title_en'] ?? '').toString(),
-      titleHi: (json['title_hi'] ?? '').toString(),
+      sanskritName: sanskritName,
+      transliteration: transliteration,
+      titleEn: titleEn,
+      titleHi: titleHi,
       summaryEn: (json['summary_en'] ?? '').toString(),
       summaryHi: (json['summary_hi'] ?? '').toString(),
+      searchBlob:
+          '$titleEn\n$titleHi\n$sanskritName\n$transliteration'.toLowerCase(),
     );
   }
 }
@@ -169,9 +177,10 @@ class GitaShlok {
     required this.transliteration,
     required this.en,
     required this.hi,
-    required this.enCommentary,
-    required this.hiCommentary,
+    required this.searchBlob,
   });
+
+  static final RegExp _avagrahaRegex = RegExp(r'([eoEO])\.a');
 
   final String id;
   final int chapter;
@@ -181,30 +190,29 @@ class GitaShlok {
   final String transliteration;
   final String en;
   final String hi;
-  final String enCommentary;
-  final String hiCommentary;
+  final String searchBlob;
 
   factory GitaShlok.fromJson(Map<String, dynamic> json) {
+    final id = (json['id'] ?? '').toString();
+    final sanskrit = (json['sanskrit'] ?? '').toString();
+    final en = (json['en'] ?? '').toString();
+    final hi = (json['hi'] ?? '').toString();
     final rawTrans = (json['transliteration'] ?? '').toString();
     final cleanTrans = rawTrans
-        .replaceAllMapped(
-          RegExp(r'([eoEO])\.a'),
-          (m) => "${m[1]}'",
-        )
+        .replaceAllMapped(_avagrahaRegex, (m) => "${m[1]}'")
         .replaceAll(' .', ' |')
         .trim();
 
     return GitaShlok(
-      id: (json['id'] ?? '').toString(),
+      id: id,
       chapter: (json['chapter'] as num).toInt(),
       verse: (json['verse'] as num).toInt(),
       speaker: (json['speaker'] ?? 'krishna').toString(),
-      sanskrit: (json['sanskrit'] ?? '').toString(),
+      sanskrit: sanskrit,
       transliteration: cleanTrans,
-      en: (json['en'] ?? '').toString(),
-      hi: (json['hi'] ?? '').toString(),
-      enCommentary: (json['en_commentary'] ?? '').toString(),
-      hiCommentary: (json['hi_commentary'] ?? '').toString(),
+      en: en,
+      hi: hi,
+      searchBlob: '$id\n$en\n$hi\n$sanskrit\n$cleanTrans'.toLowerCase(),
     );
   }
 

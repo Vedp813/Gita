@@ -31,6 +31,17 @@ class _BhagavadGitaAppState extends State<BhagavadGitaApp>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _controller.init();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      precacheImage(
+        const AssetImage('assets/images/little_krishna_mascot.png'),
+        context,
+      );
+      precacheImage(
+        const AssetImage('assets/images/little_krishna_widget_avatar.png'),
+        context,
+      );
+    });
   }
 
   @override
@@ -54,7 +65,7 @@ class _BhagavadGitaAppState extends State<BhagavadGitaApp>
       builder: (context, _) {
         final palette = _controller.palette;
         return MaterialApp(
-          title: 'gita',
+          title: 'Gita',
           debugShowCheckedModeBanner: false,
           theme: GitaThemes.materialTheme(palette),
           builder: (context, child) {
@@ -109,7 +120,7 @@ class _LoadingView extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              'gita',
+              'Gita',
               style: TextStyle(
                 color: text,
                 fontSize: 16,

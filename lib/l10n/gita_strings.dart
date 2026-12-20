@@ -545,25 +545,25 @@ class GitaStrings {
 
   String get reminderPermissionDeniedHint => switch (lang) {
         GitaLanguage.hindi =>
-          'फ़ोन की सिस्टम सेटिंग्स में अधिसूचना बंद है। दैनिक रिमाइंडर चालू करने के लिए सेटिंग्स में gita के लिए अनुमति दें।',
+          'फ़ोन की सिस्टम सेटिंग्स में अधिसूचना बंद है। दैनिक रिमाइंडर चालू करने के लिए सेटिंग्स में Gita के लिए अनुमति दें।',
         GitaLanguage.spanish =>
-          'Las notificaciones están desactivadas en los ajustes del teléfono. Actívalas para gita en Ajustes.',
+          'Las notificaciones están desactivadas en los ajustes del teléfono. Actívalas para Gita en Ajustes.',
         GitaLanguage.gujarati =>
-          'ફોનની સિસ્ટમ સેટિંગ્સમાં નોટિફિકેશન બંધ છે. રિમાઇન્ડર ચાલુ કરવા સેટિંગ્સમાં gita ને મંજૂરી આપો.',
+          'ફોનની સિસ્ટમ સેટિંગ્સમાં નોટિફિકેશન બંધ છે. રિમાઇન્ડર ચાલુ કરવા સેટિંગ્સમાં Gita ને મંજૂરી આપો.',
         GitaLanguage.marathi =>
-          'फोनच्या सिस्टम सेटिंग्जमध्ये सूचना बंद आहेत. आठवण चालू करण्यासाठी सेटिंग्जमध्ये gita ला परवानगी द्या.',
+          'फोनच्या सिस्टम सेटिंग्जमध्ये सूचना बंद आहेत. आठवण चालू करण्यासाठी सेटिंग्जमध्ये Gita ला परवानगी द्या.',
         GitaLanguage.tamil =>
           'தொலைபேசி அமைப்புகளில் அறிவிப்புகள் முடக்கப்பட்டுள்ளன. நினைவூட்டலை இயக்க அமைப்புகளில் அனுமதிக்கவும்.',
         GitaLanguage.telugu =>
-          'ఫోన్ సెట్టింగ్‌లలో నోటిఫికేషన్‌లు ఆఫ్‌లో ఉన్నాయి. రిమైండర్ కోసం సెట్టింగ్‌లలో gita కు అనుమతి ఇవ్వండి.',
+          'ఫోన్ సెట్టింగ్‌లలో నోటిఫికేషన్‌లు ఆఫ్‌లో ఉన్నాయి. రిమైండర్ కోసం సెట్టింగ్‌లలో Gita కు అనుమతి ఇవ్వండి.',
         GitaLanguage.kannada =>
-          'ಫೋನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅಧಿಸೂಚನೆಗಳನ್ನು ಆಫ್ ಮಾಡಲಾಗಿದೆ. ಜ್ಞಾಪನೆಗಾಗಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ gita ಗೆ ಅನುಮತಿಸಿ.',
+          'ಫೋನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅಧಿಸೂಚನೆಗಳನ್ನು ಆಫ್ ಮಾಡಲಾಗಿದೆ. ಜ್ಞಾಪನೆಗಾಗಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ Gita ಗೆ ಅನುಮತಿಸಿ.',
         GitaLanguage.bengali =>
-          'ফোনের সিস্টেম সেটিংসে নোটিফিকেশন বন্ধ আছে। রিমাইন্ডার চালু করতে সেটিংসে gita-কে অনুমতি দিন।',
+          'ফোনের সিস্টেম সেটিংসে নোটিফিকেশন বন্ধ আছে। রিমাইন্ডার চালু করতে সেটিংসে Gita-কে অনুমতি দিন।',
         GitaLanguage.sanskrit =>
-          'दूरभाषव्यवस्थायां सूचनाः निष्क्रियाः सन्ति। स्मरणाय व्यवस्थायां gita-अनुमतिं ददातु।',
+          'दूरभाषव्यवस्थायां सूचनाः निष्क्रियाः सन्ति। स्मरणाय व्यवस्थायां Gita-अनुमतिं ददातु।',
         GitaLanguage.english =>
-          'Notifications are turned off in your phone settings. Enable notifications for gita in system Settings.',
+          'Notifications are turned off in your phone settings. Enable notifications for Gita in system Settings.',
       };
 
   String shareInsightHeader(String shlokId) => switch (lang) {
@@ -580,16 +580,140 @@ class GitaStrings {
       };
 
   String get shareReadStoryCta => switch (lang) {
-        GitaLanguage.hindi => 'gita ऐप पर पूरी कहानी और सरल अर्थ पढ़ें:',
-        GitaLanguage.spanish => 'Lee la historia completa en la app gita:',
-        GitaLanguage.gujarati => 'gita એપ પર આખી વાર્તા અને સરળ અર્થ વાંચો:',
-        GitaLanguage.marathi => 'gita अ‍ॅपवर पूर्ण कथा आणि सोपा अर्थ वाचा:',
-        GitaLanguage.tamil => 'முழு கதையையும் gita செயலியில் படியுங்கள்:',
-        GitaLanguage.telugu => 'పూర్తి కథను gita యాప్‌లో చదవండి:',
-        GitaLanguage.kannada => 'ಸಂಪೂರ್ಣ ಕಥೆಯನ್ನು gita ಆ್ಯಪ್‌ನಲ್ಲಿ ಓದಿ:',
-        GitaLanguage.bengali => 'পুরো গল্পটি পড়ুন gita অ্যাপে:',
-        GitaLanguage.sanskrit => 'सम्पूर्णां कथां gita-आप् मध्ये पठतु:',
-        GitaLanguage.english => 'Read the full story on gita:',
+        GitaLanguage.hindi => 'Gita ऐप पर पूरी कहानी और सरल अर्थ पढ़ें:',
+        GitaLanguage.spanish => 'Lee la historia completa en la app Gita:',
+        GitaLanguage.gujarati => 'Gita એપ પર આખી વાર્તા અને સરળ અર્થ વાંચો:',
+        GitaLanguage.marathi => 'Gita अ‍ॅपवर पूर्ण कथा आणि सोपा अर्थ वाचा:',
+        GitaLanguage.tamil => 'முழு கதையையும் Gita செயலியில் படியுங்கள்:',
+        GitaLanguage.telugu => 'పూర్తి కథను Gita యాప్‌లో చదవండి:',
+        GitaLanguage.kannada => 'ಸಂಪೂರ್ಣ ಕಥೆಯನ್ನು Gita ಆ್ಯಪ್‌ನಲ್ಲಿ ಓದಿ:',
+        GitaLanguage.bengali => 'পুরো গল্পটি পড়ুন Gita অ্যাপে:',
+        GitaLanguage.sanskrit => 'सम्पूर्णां कथां Gita-आप् मध्ये पठतु:',
+        GitaLanguage.english => 'Read the full story on Gita:',
+      };
+
+  String get completionBadgeOverline => switch (lang) {
+        GitaLanguage.hindi => 'सम्पूर्ण गीता · सम्मान बैज प्राप्त',
+        GitaLanguage.spanish => 'SAMPURNA GITA · INSIGNIA DESBLOQUEADA',
+        GitaLanguage.gujarati => 'સંપૂર્ણ ગીતા · સન્માન બેજ પ્રાપ્ત',
+        GitaLanguage.marathi => 'संपूर्ण गीता · सन्मान बॅज प्राप्त',
+        GitaLanguage.tamil => 'சம்பூர்ண கீதை · சாதனைப் பதக்கம்',
+        GitaLanguage.telugu => 'సంపూర్ణ గీత · గౌరవ బ్యాడ్జ్ సాధించారు',
+        GitaLanguage.kannada => 'ಸಂಪೂರ್ಣ ಗೀತೆ · ಸಾಧನೆಯ ಬ್ಯಾಡ್ಜ್',
+        GitaLanguage.bengali => 'সম্পূর্ণ গীতা · সম্মাননা ব্যাজ অর্জিত',
+        GitaLanguage.sanskrit => 'सम्पूर्णगीता · गौरवपदकं प्राप्तम्',
+        GitaLanguage.english => 'SAMPURNA GITA · BADGE UNLOCKED',
+      };
+
+  String get completionBadgeTitle => switch (lang) {
+        GitaLanguage.hindi => 'सभी 18 अध्याय पूर्ण हुए',
+        GitaLanguage.spanish => 'Los 18 Capítulos Completados',
+        GitaLanguage.gujarati => 'બધા 18 અધ્યાયો પૂર્ણ થયા',
+        GitaLanguage.marathi => 'सर्व 18 अध्याय पूर्ण झाले',
+        GitaLanguage.tamil => 'அனைத்து 18 அத்தியாயங்களும் நிறைவுற்றன',
+        GitaLanguage.telugu => 'మొత్తం 18 అధ్యాయాలు పూర్తయ్యాయి',
+        GitaLanguage.kannada => 'ಎಲ್ಲಾ 18 ಅಧ್ಯಾಯಗಳು ಪೂರ್ಣಗೊಂಡಿವೆ',
+        GitaLanguage.bengali => 'সকল ১৮টি অধ্যায় সম্পন্ন হয়েছে',
+        GitaLanguage.sanskrit => 'सर्वे १८ अध्यायाः सम्पूर्णाः',
+        GitaLanguage.english => 'All 18 Chapters Completed',
+      };
+
+  String get completionBadgeSubtitle => switch (lang) {
+        GitaLanguage.hindi =>
+          'आपने एक-एक श्लोक पढ़ते हुए श्रीमद्भगवद्गीता के सभी 18 अध्याय और पूरे 701 अमर श्लोक पूर्ण कर लिए हैं।',
+        GitaLanguage.spanish =>
+          'Has leído cada capítulo y los 701 shloks eternos del Bhagavad Gita, un shlok a la vez.',
+        GitaLanguage.gujarati =>
+          'તમે એક પછી એક શ્લોક વાંચીને શ્રીમદ્ ભગવદ્ ગીતાના બધા 18 અધ્યાયો અને તમામ 701 અમર શ્લોકો પૂર્ણ કર્યા છે.',
+        GitaLanguage.marathi =>
+          'तुम्ही एकेक श्लोक वाचत श्रीमद्भगवद्गीतेचे सर्व 18 अध्याय आणि संपूर्ण 701 अमर श्लोक पूर्ण केले आहेत.',
+        GitaLanguage.tamil =>
+          'ஒரு நேரத்தில் ஒரு ஸ்லோகம் என பகவத் கீதையின் 18 அத்தியாயங்களையும் 701 ஸ்லோகங்களையும் முழுமையாகப் படித்து முடித்துள்ளீர்கள்.',
+        GitaLanguage.telugu =>
+          'ఒక్కొక్క శ్లోకంగా చదువుతూ భగవద్గీతలోని మొత్తం 18 అధ్యాయాలను, 701 అమర శ్లోకాలను మీరు పూర్తి చేశారు.',
+        GitaLanguage.kannada =>
+          'ಒಂದೊಂದೇ ಶ್ಲೋಕವನ್ನು ಓದುತ್ತಾ ಭಗವದ್ಗೀತೆಯ ಎಲ್ಲಾ 18 ಅಧ್ಯಾಯಗಳನ್ನು ಮತ್ತು 701 ಶ್ಲೋಕಗಳನ್ನು ನೀವು ಪೂರ್ಣಗೊಳಿಸಿದ್ದೀರಿ.',
+        GitaLanguage.bengali =>
+          'একটি করে শ্লোক পড়ে আপনি শ্রীমদ্ভগবদ্গীতার সবকটি ১৮টি অধ্যায় এবং ৭০১টি অমর শ্লোক সম্পন্ন করেছেন।',
+        GitaLanguage.sanskrit =>
+          'भवता एकैकश्लोकक्रमेण श्रीमद्भगवद्गीतायाः सर्वे अष्टादशाध्यायाः ७०१ श्लोकाश्च पठिताः।',
+        GitaLanguage.english =>
+          'You have read every chapter and all 701 timeless shloks of the Bhagavad Gita, one shlok at a time.',
+      };
+
+  String get completionBadgeBannerTitle => switch (lang) {
+        GitaLanguage.hindi => 'सम्पूर्ण गीता बैज अर्जित',
+        GitaLanguage.spanish => 'Insignia Sampurna Gita Obtenida',
+        GitaLanguage.gujarati => 'સંપૂર્ણ ગીતા બેજ પ્રાપ્ત',
+        GitaLanguage.marathi => 'संपूर्ण गीता बॅज प्राप्त',
+        GitaLanguage.tamil => 'சம்பூர்ண கீதை பதக்கம் பெற்றீர்கள்',
+        GitaLanguage.telugu => 'సంపూర్ణ గీత బ్యాడ్జ్ సాధించారు',
+        GitaLanguage.kannada => 'ಸಂಪೂರ್ಣ ಗೀತೆ ಬ್ಯಾಡ್ಜ್ ಗಳಿಸಿದ್ದೀರಿ',
+        GitaLanguage.bengali => 'সম্পূর্ণ গীতা ব্যাজ অর্জিত',
+        GitaLanguage.sanskrit => 'सम्पूर्णगीता-पदकं प्राप्तम्',
+        GitaLanguage.english => 'Sampurna Gita Badge Earned',
+      };
+
+  String get completionBadgeBannerSubtitle => switch (lang) {
+        GitaLanguage.hindi => 'सभी 18 अध्याय व 701 श्लोक पूर्ण · बैज देखने के लिए टैप करें',
+        GitaLanguage.spanish => '18 capítulos y 701 shloks leídos · Toca para ver tu insignia',
+        GitaLanguage.gujarati => 'બધા 18 અધ્યાયો પૂર્ણ · બેજ જોવા માટે ટેપ કરો',
+        GitaLanguage.marathi => 'सर्व 18 अध्याय पूर्ण · बॅज पाहण्यासाठी टॅप करा',
+        GitaLanguage.tamil => '18 அத்தியாயங்களும் நிறைவு · பதக்கத்தைக் காண தட்டவும்',
+        GitaLanguage.telugu => '18 అధ్యాయాలు పూర్తయ్యాయి · బ్యాడ్జ్ చూడటానికి నొక్కండి',
+        GitaLanguage.kannada => '18 ಅಧ್ಯಾಯಗಳು ಪೂರ್ಣ · ಬ್ಯಾಡ್ಜ್ ನೋಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ',
+        GitaLanguage.bengali => '১৮টি অধ্যায় সম্পন্ন · ব্যাজ দেখতে ট্যাপ করুন',
+        GitaLanguage.sanskrit => 'सर्वे १८ अध्यायाः पूर्णाः · पदकं द्रष्टुं स्पृशतु',
+        GitaLanguage.english => 'All 18 chapters & 701 shloks read · Tap to view badge',
+      };
+
+  String get completionShareButton => switch (lang) {
+        GitaLanguage.hindi => 'उपलब्धि साझा करें',
+        GitaLanguage.spanish => 'Compartir Logro',
+        GitaLanguage.gujarati => 'સિદ્ધિ શેર કરો',
+        GitaLanguage.marathi => 'यश शेअर करा',
+        GitaLanguage.tamil => 'சாதனையைப் பகிர்',
+        GitaLanguage.telugu => 'విజయాన్ని పంచుకోండి',
+        GitaLanguage.kannada => 'ಸಾಧನೆಯನ್ನು ಹಂಚಿಕೊಳ್ಳಿ',
+        GitaLanguage.bengali => 'অর্জন শেয়ার করুন',
+        GitaLanguage.sanskrit => 'गौरवं वितरतु',
+        GitaLanguage.english => 'Share Achievement',
+      };
+
+  String get completionContinueButton => switch (lang) {
+        GitaLanguage.hindi => 'यात्रा जारी रखें',
+        GitaLanguage.spanish => 'Continuar Leyendo',
+        GitaLanguage.gujarati => 'વાંચન ચાલુ રાખો',
+        GitaLanguage.marathi => 'प्रवास सुरू ठेवा',
+        GitaLanguage.tamil => 'பயணத்தைத் தொடரவும்',
+        GitaLanguage.telugu => 'ప్రయాణాన్ని కొనసాగించండి',
+        GitaLanguage.kannada => 'ಪಯಣ ಮುಂದುವರಿಸಿ',
+        GitaLanguage.bengali => 'যাত্রা চালিয়ে যান',
+        GitaLanguage.sanskrit => 'स्वाध्यायं अनुवर्तताम्',
+        GitaLanguage.english => 'Continue Journey',
+      };
+
+  String get completionShareCaption => switch (lang) {
+        GitaLanguage.hindi =>
+          '🏆 मैंने Gita ऐप पर एक-एक श्लोक पढ़ते हुए श्रीमद्भगवद्गीता के सभी 18 अध्याय (701 श्लोक) पूर्ण किए!\n\nअपनी दैनिक गीता यात्रा शुरू करें:\n',
+        GitaLanguage.spanish =>
+          '🏆 ¡He completado los 18 capítulos y los 701 shloks del Bhagavad Gita en la app Gita!\n\nComienza tu lectura diaria:\n',
+        GitaLanguage.gujarati =>
+          '🏆 મેં Gita એપ પર શ્રીમદ્ ભગવદ્ ગીતાના બધા 18 અધ્યાયો (701 શ્લોકો) પૂર્ણ કર્યા!\n\nતમારી દૈનિક ગીતા યાત્રા શરૂ કરો:\n',
+        GitaLanguage.marathi =>
+          '🏆 मी Gita अ‍ॅपवर श्रीमद्भगवद्गीतेचे सर्व 18 अध्याय (701 श्लोक) पूर्ण केले!\n\nतुमचा दैनिक गीता प्रवास सुरू करा:\n',
+        GitaLanguage.tamil =>
+          '🏆 Gita செயலியில் பகவத் கீதையின் அனைத்து 18 அத்தியாயங்களையும் (701 ஸ்லோகங்கள்) படித்து முடித்தேன்!\n\nஉங்கள் தினசரி கீதை பயணத்தைத் தொடங்குங்கள்:\n',
+        GitaLanguage.telugu =>
+          '🏆 నేను Gita యాప్‌లో భగవద్గీతలోని మొత్తం 18 అధ్యాయాలను (701 శ్లోకాలు) పూర్తి చేశాను!\n\nమీ రోజువారీ గీతా ప్రయాణాన్ని ప్రారంభించండి:\n',
+        GitaLanguage.kannada =>
+          '🏆 ನಾನು Gita ಆ್ಯಪ್‌ನಲ್ಲಿ ಭಗವದ್ಗೀತೆಯ ಎಲ್ಲಾ 18 ಅಧ್ಯಾಯಗಳನ್ನು (701 ಶ್ಲೋಕಗಳು) ಪೂರ್ಣಗೊಳಿಸಿದ್ದೇನೆ!\n\nನಿಮ್ಮ ದೈನಂದಿನ ಗೀತಾ ಪಯಣವನ್ನು ಪ್ರಾರಂಭಿಸಿ:\n',
+        GitaLanguage.bengali =>
+          '🏆 আমি Gita অ্যাপে শ্রীমদ্ভগবদ্গীতার সবকটি ১৮টি অধ্যায় (৭০১টি শ্লোক) সম্পন্ন করেছি!\n\nআপনার দৈনিক গীতা যাত্রা শুরু করুন:\n',
+        GitaLanguage.sanskrit =>
+          '🏆 मया Gita-आप् मध्ये श्रीमद्भगवद्गीतायाः सर्वे १८ अध्यायाः (७०१ श्लोकाः) पठिताः!\n\nदैनिकस्वाध्यायम् आरभताम्:\n',
+        GitaLanguage.english =>
+          '🏆 I just completed all 18 chapters and 701 shloks of the Bhagavad Gita on Gita, one shlok at a time.\n\nStart your daily journey:\n',
       };
 
   static GitaStrings of(GitaLanguage lang) {

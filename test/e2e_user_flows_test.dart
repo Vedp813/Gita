@@ -637,4 +637,68 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'E2E Flow 6: Reading final 701st shlok unlocks All-18-Chapters Sampurna Gita Badge Celebration & Earned Chapters Banner',
+    (tester) async {
+      setPhoneViewport(tester);
+      await tester.runAsync(() async {
+        await GitaRepository.instance.ensureCoreLoaded();
+        await GitaRepository.instance.ensureLanguageLoaded(GitaLanguage.english);
+      });
+
+      final allIdsExceptLast = GitaRepository.instance.shloks
+          .where((s) => s.id != '18.78')
+          .map((s) => s.id)
+          .toList();
+      expect(allIdsExceptLast.length, equals(700));
+
+      SharedPreferences.setMockInitialValues({
+        'gita.onboarding_done.v1': true,
+        'gita.feed_order.v1': FeedOrderMode.sequential.name,
+        'gita.current_shlok_id.v1': '18.77',
+        'gita.first_login_notif_prompted.v1': true,
+        'gita.read_ids.v1': allIdsExceptLast,
+      });
+
+      await tester.pumpWidget(const BhagavadGitaApp());
+      await tester.pumpAndSettle();
+
+      // At 700/701 shloks (18.77), badge screen has not popped up yet
+      expect(find.text('SHLOK 18.77'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('sampurna_gita_badge_screen')),
+        findsNothing,
+      );
+
+      // Advance to the final 701st shlok (18.78) -> automatically unlocks Sampurna Gita Badge!
+      await tester.tap(find.text('Next Shlok'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('sampurna_gita_badge_screen')),
+        findsOneWidget,
+      );
+      expect(find.text('SAMPURNA GITA · BADGE UNLOCKED'), findsOneWidget);
+      expect(find.text('All 18 Chapters Completed'), findsOneWidget);
+      expect(find.text('Share Achievement'), findsOneWidget);
+      expect(find.text('Continue Journey'), findsOneWidget);
+
+      // Dismiss celebration modal -> open Chapters -> verify 100% & earned badge banner
+      await tester.tap(find.byKey(const ValueKey('continue_after_badge_cta')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Chapters'));
+      await tester.pumpAndSettle();
+      expect(find.text('100%'), findsOneWidget);
+      expect(find.text('Sampurna Gita Badge Earned'), findsOneWidget);
+
+      // Tapping the earned badge banner re-opens the badge screen anytime
+      await tester.tap(
+        find.byKey(const ValueKey('earned_completion_badge_banner')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('All 18 Chapters Completed'), findsOneWidget);
+    },
+  );
 }

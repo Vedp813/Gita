@@ -259,10 +259,10 @@ class DirectShareService {
       trPainter.paint(canvas, Offset(pad, curY));
     }
 
-    // 6. Clean Minimal Brand Footer: "gita"
+    // 6. Clean Minimal Brand Footer: "Gita"
     final footerPainter = TextPainter(
       text: TextSpan(
-        text: 'gita',
+        text: 'Gita',
         style: TextStyle(
           color: p.textMuted,
           fontSize: 30,
@@ -275,6 +275,225 @@ class DirectShareService {
     footerPainter.paint(
       canvas,
       Offset(pad, size - pad - footerPainter.height),
+    );
+
+    final picture = recorder.endRecording();
+    final img = await picture.toImage(size.toInt(), size.toInt());
+    final byteData = await img.toByteData(format: ui.ImageByteFormat.png);
+    return byteData!.buffer.asUint8List();
+  }
+
+  /// Renders and shares a 1080x1080 "Sampurna Gita · 18/18 Chapters Completed"
+  /// golden achievement badge card PNG + Play Store link in 1 tap.
+  static Future<void> shareCompletionBadgeNow(
+    BuildContext context,
+    GitaController controller,
+  ) async {
+    HapticFeedback.mediumImpact();
+    final origin = _originFromContext(context);
+    final caption = '${controller.strings.completionShareCaption}$playStoreUrl';
+
+    if (kIsWeb) {
+      await SharePlus.instance.share(
+        ShareParams(text: caption, sharePositionOrigin: origin),
+      );
+      return;
+    }
+
+    try {
+      final pngBytes = await _renderCompletionBadgePng(controller);
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/gita_sampurna_18_chapters_badge.png');
+      await file.writeAsBytes(pngBytes, flush: true);
+
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'image/png')],
+          text: caption,
+          sharePositionOrigin: origin,
+        ),
+      );
+    } catch (e) {
+      debugPrint('DirectShareService badge fallback to text share: $e');
+      await SharePlus.instance.share(
+        ShareParams(text: caption, sharePositionOrigin: origin),
+      );
+    }
+  }
+
+  static Future<Uint8List> _renderCompletionBadgePng(
+    GitaController controller,
+  ) async {
+    const double size = 1080;
+    const double pad = 88;
+    const double contentWidth = size - pad * 2;
+    final p = controller.palette;
+    final s = controller.strings;
+
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder, const Rect.fromLTWH(0, 0, size, size));
+
+    // Background gradient
+    final bgPaint = Paint()
+      ..shader = ui.Gradient.linear(
+        const Offset(0, 0),
+        const Offset(size, size),
+        [p.bgTop, p.bgMiddle, p.bgBottom],
+        const [0.0, 0.52, 1.0],
+      );
+    canvas.drawRect(const Rect.fromLTWH(0, 0, size, size), bgPaint);
+
+    // Golden radial halo
+    final haloPaint = Paint()
+      ..shader = ui.Gradient.radial(
+        const Offset(size * 0.5, size * 0.36),
+        size * 0.45,
+        [
+          p.accent.withValues(alpha: 0.28),
+          p.accent.withValues(alpha: 0.0),
+        ],
+      );
+    canvas.drawRect(const Rect.fromLTWH(0, 0, size, size), haloPaint);
+
+    // Double golden border frame
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(34, 34, size - 68, size - 68),
+        const Radius.circular(44),
+      ),
+      Paint()
+        ..color = p.accent.withValues(alpha: 0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.5,
+    );
+
+    // Central golden medallion ring
+    const center = Offset(size * 0.5, 360);
+    canvas.drawCircle(
+      center,
+      168,
+      Paint()..color = p.accent.withValues(alpha: 0.14),
+    );
+    canvas.drawCircle(
+      center,
+      168,
+      Paint()
+        ..color = p.accent
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5,
+    );
+
+    try {
+      final rawMascot = await rootBundle
+          .load('assets/images/little_krishna_mascot.png');
+      final codec = await ui.instantiateImageCodec(
+        rawMascot.buffer.asUint8List(),
+        targetWidth: 230,
+        targetHeight: 230,
+      );
+      final frame = await codec.getNextFrame();
+      canvas.drawImage(
+        frame.image,
+        Offset(center.dx - frame.image.width / 2, center.dy - frame.image.height / 2),
+        Paint()..filterQuality = FilterQuality.high,
+      );
+    } catch (_) {}
+
+    // "18 / 18" gold pill below medallion
+    final pillRect = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: const Offset(size * 0.5, 528), width: 220, height: 58),
+      const Radius.circular(29),
+    );
+    canvas.drawRRect(pillRect, Paint()..color = p.accent);
+    final pillText = TextPainter(
+      text: TextSpan(
+        text: '18 / 18  ·  701',
+        style: TextStyle(
+          color: p.isDark ? const Color(0xFF130E07) : Colors.white,
+          fontSize: 27,
+          fontWeight: FontWeight.w900,
+          letterSpacing: 1.2,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    pillText.paint(
+      canvas,
+      Offset((size - pillText.width) * 0.5, 528 - pillText.height * 0.5),
+    );
+
+    // Overline + Title + Subtitle
+    final overlinePainter = TextPainter(
+      text: TextSpan(
+        text: s.completionBadgeOverline,
+        style: TextStyle(
+          color: p.accent,
+          fontSize: 24,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 1.8,
+        ),
+      ),
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: contentWidth);
+    overlinePainter.paint(
+      canvas,
+      Offset((size - overlinePainter.width) * 0.5, 616),
+    );
+
+    final titlePainter = TextPainter(
+      text: TextSpan(
+        text: s.completionBadgeTitle,
+        style: TextStyle(
+          color: p.textPrimary,
+          fontSize: 50,
+          fontWeight: FontWeight.w800,
+          height: 1.2,
+        ),
+      ),
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: contentWidth);
+    titlePainter.paint(
+      canvas,
+      Offset((size - titlePainter.width) * 0.5, 668),
+    );
+
+    final subPainter = TextPainter(
+      text: TextSpan(
+        text: s.completionBadgeSubtitle,
+        style: TextStyle(
+          color: p.textMuted,
+          fontSize: 31,
+          height: 1.45,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      maxLines: 3,
+      ellipsis: '…',
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: contentWidth);
+    subPainter.paint(
+      canvas,
+      Offset((size - subPainter.width) * 0.5, 684 + titlePainter.height),
+    );
+
+    final footerPainter = TextPainter(
+      text: TextSpan(
+        text: 'ॐ  Gita',
+        style: TextStyle(
+          color: p.accent,
+          fontSize: 32,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 1.5,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    footerPainter.paint(
+      canvas,
+      Offset((size - footerPainter.width) * 0.5, size - pad - footerPainter.height + 16),
     );
 
     final picture = recorder.endRecording();

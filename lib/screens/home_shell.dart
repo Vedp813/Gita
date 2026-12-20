@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/gita_controller.dart';
+import '../widgets/completion_badge_screen.dart';
 import 'chapters_screen.dart';
 import 'saved_screen.dart';
 import 'shlok_feed_screen.dart';
@@ -25,23 +26,36 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     _lastExternalJumpRevision = widget.controller.externalJumpRevision;
-    widget.controller.addListener(_onExternalJumpCheck);
+    widget.controller.addListener(_onControllerCheck);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          widget.controller.promptNotificationOnFirstLoginIfNeeded();
-        }
+        if (!mounted) return;
+        _presentCompletionBadgeIfPending();
+        widget.controller.promptNotificationOnFirstLoginIfNeeded();
       });
     });
   }
 
   @override
   void dispose() {
-    widget.controller.removeListener(_onExternalJumpCheck);
+    widget.controller.removeListener(_onControllerCheck);
     super.dispose();
   }
 
-  void _onExternalJumpCheck() {
+  void _presentCompletionBadgeIfPending() {
+    if (!mounted) return;
+    if (widget.controller.consumeCompletionCelebration()) {
+      HapticFeedback.heavyImpact();
+      showCompletionBadgeScreen(context, widget.controller);
+    }
+  }
+
+  void _onControllerCheck() {
+    if (widget.controller.pendingCompletionCelebration) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _presentCompletionBadgeIfPending();
+      });
+    }
     if (widget.controller.externalJumpRevision != _lastExternalJumpRevision) {
       _lastExternalJumpRevision = widget.controller.externalJumpRevision;
       if (!mounted) return;

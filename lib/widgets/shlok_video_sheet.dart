@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
@@ -73,7 +72,6 @@ class _ShlokVideoScreen extends StatefulWidget {
 
 class _ShlokVideoScreenState extends State<_ShlokVideoScreen> {
   WebViewController? _webController;
-  VideoPlayerController? _mp4Controller;
   bool _isLoading = true;
   bool _hasError = false;
 
@@ -87,77 +85,56 @@ class _ShlokVideoScreenState extends State<_ShlokVideoScreen> {
     final url = widget.videoUrl.trim();
     final ytId = extractYouTubeVideoId(url);
 
-    if (ytId != null) {
-      if (kIsWeb) {
-        setState(() => _isLoading = false);
-        return;
-      }
-      try {
-        late final PlatformWebViewControllerCreationParams params;
-        if (WebViewPlatform.instance is WebKitWebViewPlatform) {
-          params = WebKitWebViewControllerCreationParams(
-            allowsInlineMediaPlayback: true,
-            mediaTypesRequiringUserAction: const <PlaybackMediaTypes>{},
-          );
-        } else {
-          params = const PlatformWebViewControllerCreationParams();
-        }
-
-        final wc = WebViewController.fromPlatformCreationParams(params)
-          ..setJavaScriptMode(JavaScriptMode.unrestricted)
-          ..setBackgroundColor(Colors.black)
-          ..setNavigationDelegate(
-            NavigationDelegate(
-              onPageFinished: (_) {
-                if (mounted) setState(() => _isLoading = false);
-              },
-              onWebResourceError: (_) {
-                if (mounted) setState(() => _isLoading = false);
-              },
-            ),
-          );
-
-        if (wc.platform is AndroidWebViewController) {
-          (wc.platform as AndroidWebViewController)
-              .setMediaPlaybackRequiresUserGesture(false);
-        }
-
-        final embedUri = Uri.parse(
-          'https://www.youtube-nocookie.com/embed/$ytId'
-          '?autoplay=1&playsinline=1&rel=0&modestbranding=1&controls=1&loop=1&playlist=$ytId',
-        );
-        await wc.loadRequest(
-          embedUri,
-          headers: const {
-            'Referer': 'https://com.app.gita.bhagavad_gita',
-          },
-        );
-        if (mounted) {
-          setState(() => _webController = wc);
-        }
-      } catch (_) {
-        if (mounted) {
-          setState(() {
-            _isLoading = false;
-            _hasError = true;
-          });
-        }
-      }
+    if (kIsWeb) {
+      setState(() => _isLoading = false);
       return;
     }
 
-    // Direct .mp4 URL or local asset fallback
     try {
-      final isNet = url.startsWith('http://') || url.startsWith('https://');
-      final vc = isNet
-          ? VideoPlayerController.networkUrl(Uri.parse(url))
-          : VideoPlayerController.asset(url);
-      _mp4Controller = vc;
-      await vc.initialize();
-      await vc.setLooping(true);
-      await vc.play();
+      late final PlatformWebViewControllerCreationParams params;
+      if (WebViewPlatform.instance is WebKitWebViewPlatform) {
+        params = WebKitWebViewControllerCreationParams(
+          allowsInlineMediaPlayback: true,
+          mediaTypesRequiringUserAction: const <PlaybackMediaTypes>{},
+        );
+      } else {
+        params = const PlatformWebViewControllerCreationParams();
+      }
+
+      final wc = WebViewController.fromPlatformCreationParams(params)
+        ..setJavaScriptMode(JavaScriptMode.unrestricted)
+        ..setBackgroundColor(Colors.black)
+        ..setNavigationDelegate(
+          NavigationDelegate(
+            onPageFinished: (_) {
+              if (mounted) setState(() => _isLoading = false);
+            },
+            onWebResourceError: (_) {
+              if (mounted) setState(() => _isLoading = false);
+            },
+          ),
+        );
+
+      if (wc.platform is AndroidWebViewController) {
+        (wc.platform as AndroidWebViewController)
+            .setMediaPlaybackRequiresUserGesture(false);
+      }
+
+      final targetUri = ytId != null
+          ? Uri.parse(
+              'https://www.youtube-nocookie.com/embed/$ytId'
+              '?autoplay=1&playsinline=1&rel=0&modestbranding=1&controls=1&loop=1&playlist=$ytId',
+            )
+          : Uri.parse(url);
+
+      await wc.loadRequest(
+        targetUri,
+        headers: const {
+          'Referer': 'https://com.app.gita.bhagavad_gita',
+        },
+      );
       if (mounted) {
-        setState(() => _isLoading = false);
+        setState(() => _webController = wc);
       }
     } catch (_) {
       if (mounted) {
@@ -167,12 +144,6 @@ class _ShlokVideoScreenState extends State<_ShlokVideoScreen> {
         });
       }
     }
-  }
-
-  @override
-  void dispose() {
-    _mp4Controller?.dispose();
-    super.dispose();
   }
 
   @override
@@ -188,15 +159,6 @@ class _ShlokVideoScreenState extends State<_ShlokVideoScreen> {
           if (_webController != null && !_hasError)
             SafeArea(
               child: WebViewWidget(controller: _webController!),
-            )
-          else if (_mp4Controller != null &&
-              _mp4Controller!.value.isInitialized &&
-              !_hasError)
-            Center(
-              child: AspectRatio(
-                aspectRatio: _mp4Controller!.value.aspectRatio,
-                child: VideoPlayer(_mp4Controller!),
-              ),
             ),
 
           if (_isLoading)
@@ -220,19 +182,19 @@ class _ShlokVideoScreenState extends State<_ShlokVideoScreen> {
                   child: GestureDetector(
                     onTap: () => Navigator.of(context).pop(),
                     child: Container(
-                      width: 42,
-                      height: 42,
+                      width: 44,
+                      height: 44,
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.55),
+                        color: Colors.black.withValues(alpha: 0.62),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.24),
+                          color: Colors.white.withValues(alpha: 0.22),
                         ),
                       ),
                       child: const Icon(
                         Icons.close_rounded,
                         color: Colors.white,
-                        size: 21,
+                        size: 22,
                       ),
                     ),
                   ),

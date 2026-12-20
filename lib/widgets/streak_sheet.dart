@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../services/gita_controller.dart';
+import 'completion_badge_screen.dart';
 
 /// Calm, guilt-free Daily Open Streak Sanctuary showing a 7-day golden rhythm
 /// alongside current streak, best streak, and total days opened.
@@ -250,6 +252,55 @@ class _StreakSheet extends StatelessWidget {
               ),
             ],
           ),
+
+          if (controller.isAllChaptersCompleted) ...[
+            const SizedBox(height: 14),
+            InkWell(
+              key: const ValueKey('streak_sheet_completion_badge_tile'),
+              borderRadius: BorderRadius.circular(18),
+              onTap: () {
+                HapticFeedback.selectionClick();
+                Navigator.of(context).pop();
+                showCompletionBadgeScreen(context, controller);
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: p.accentSoft,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: p.accent.withValues(alpha: 0.65)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.workspace_premium_rounded,
+                      color: p.accent,
+                      size: 22,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        s.completionBadgeBannerTitle,
+                        style: TextStyle(
+                          color: p.textPrimary,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: p.accent,
+                      size: 20,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

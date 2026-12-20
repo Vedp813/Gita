@@ -371,6 +371,7 @@ class _ShlokFeedScreenState extends State<ShlokFeedScreen>
             key: const ValueKey('shlok_vertical_pageview'),
             controller: _pageController,
             scrollDirection: Axis.vertical,
+            allowImplicitScrolling: true,
             physics: const PageScrollPhysics(parent: BouncingScrollPhysics()),
             itemCount: feed.length,
             onPageChanged: (index) {
@@ -379,10 +380,11 @@ class _ShlokFeedScreenState extends State<ShlokFeedScreen>
             },
             itemBuilder: (context, index) {
               final shlok = feed[index];
-              return _ShlokSlide(
-                controller: c,
-                shlok: shlok,
-                onOpenStoryInsight: () {
+              return RepaintBoundary(
+                child: _ShlokSlide(
+                  controller: c,
+                  shlok: shlok,
+                  onOpenStoryInsight: () {
                   HapticFeedback.selectionClick();
                   openDetailedShlokScreen(context, c, shlok);
                 },
@@ -391,10 +393,11 @@ class _ShlokFeedScreenState extends State<ShlokFeedScreen>
                   showShlokVideoSheet(context, c, shlok);
                 },
                 onToggleSave: () => _toggleSaveWithFeedback(shlok),
-                onDirectShare: (shareCtx) =>
-                    DirectShareService.shareShlokNow(shareCtx, c, shlok),
-                onDoubleTap: () => _handleDoubleTap(shlok),
-                onLongPress: () => _copyShlok(shlok),
+                  onDirectShare: (shareCtx) =>
+                      DirectShareService.shareShlokNow(shareCtx, c, shlok),
+                  onDoubleTap: () => _handleDoubleTap(shlok),
+                  onLongPress: () => _copyShlok(shlok),
+                ),
               );
             },
           ),
