@@ -836,8 +836,8 @@ class _ShlokSlide extends StatelessWidget {
                                     onTap: onOpenStoryInsight,
                                     child: Container(
                                       height: 44,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 15,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: hasVideo ? 12 : 15,
                                       ),
                                       decoration: BoxDecoration(
                                         color: p.accent,
@@ -857,12 +857,12 @@ class _ShlokSlide extends StatelessWidget {
                                         children: [
                                           Icon(
                                             Icons.auto_stories_rounded,
-                                            size: 17,
+                                            size: hasVideo ? 16 : 17,
                                             color: p.isDark
                                                 ? const Color(0xFF101915)
                                                 : Colors.white,
                                           ),
-                                          const SizedBox(width: 7),
+                                          SizedBox(width: hasVideo ? 6 : 7),
                                           Flexible(
                                             child: Text(
                                               s.storyAndInsightCta,
@@ -872,7 +872,8 @@ class _ShlokSlide extends StatelessWidget {
                                                 color: p.isDark
                                                     ? const Color(0xFF101915)
                                                     : Colors.white,
-                                                fontSize: 13.5,
+                                                fontSize:
+                                                    hasVideo ? 12.8 : 13.5,
                                                 fontWeight: FontWeight.w800,
                                               ),
                                             ),
@@ -884,7 +885,7 @@ class _ShlokSlide extends StatelessWidget {
                                 ),
                               ),
                               if (hasVideo) ...[
-                                const SizedBox(width: 8),
+                                const SizedBox(width: 6),
                                 Tooltip(
                                   message: 'Watch Shlok Video',
                                   child: GestureDetector(
@@ -893,7 +894,7 @@ class _ShlokSlide extends StatelessWidget {
                                     child: Container(
                                       height: 44,
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 13,
+                                        horizontal: 11,
                                       ),
                                       decoration: BoxDecoration(
                                         color: p.surface,
@@ -909,17 +910,17 @@ class _ShlokSlide extends StatelessWidget {
                                         children: [
                                           Icon(
                                             Icons.play_circle_outline_rounded,
-                                            size: 19,
+                                            size: 18,
                                             color: p.accent,
                                           ),
-                                          const SizedBox(width: 5),
+                                          const SizedBox(width: 4.5),
                                           Text(
                                             s.actionWatch,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
                                               color: p.textPrimary,
-                                              fontSize: 13,
+                                              fontSize: 12.8,
                                               fontWeight: FontWeight.w700,
                                             ),
                                           ),
@@ -932,7 +933,7 @@ class _ShlokSlide extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        SizedBox(width: hasVideo ? 6 : 10),
                         _UtilityIconButton(
                           tooltip: 'Save Shlok',
                           icon: isSaved
@@ -945,7 +946,7 @@ class _ShlokSlide extends StatelessWidget {
                           border: p.surfaceBorder,
                           onTap: onToggleSave,
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: hasVideo ? 6 : 8),
                         Builder(
                           builder: (btnCtx) => _UtilityIconButton(
                             tooltip: 'Share Shlok',

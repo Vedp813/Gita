@@ -310,6 +310,7 @@ class GitaRepository {
 
   static const List<String> iconicVerseIds = [
     '2.47',
+    '1.1',
     '4.7',
     '2.20',
     '2.14',

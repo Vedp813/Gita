@@ -4,37 +4,162 @@
     "hi",
     "es"
   ],
+  "playlists": {
+    "en": "https://www.youtube.com/playlist?list=PLIq_IxsaEWN0",
+    "hi": "https://www.youtube.com/playlist?list=PLBthqdMz5Dwg",
+    "es": "https://www.youtube.com/playlist?list=PLTUehgJuvJuU"
+  },
   "verses": {
     "1.1": {
-      "en": "",
-      "hi": "",
-      "es": ""
+      "en": "https://www.youtube.com/shorts/CZpizHR8xYo",
+      "hi": "https://www.youtube.com/shorts/Y_yW-OkoVhs",
+      "es": "https://www.youtube.com/shorts/UOvVorSdTJY"
     },
     "1.2": {
-      "en": "",
-      "hi": "",
-      "es": ""
+      "en": "https://www.youtube.com/shorts/0CA6iE9YUBo",
+      "hi": "https://www.youtube.com/shorts/s30NyPvac1s",
+      "es": "https://www.youtube.com/shorts/7oPD7jn6AW0"
     },
     "1.3": {
-      "en": "",
-      "hi": "",
-      "es": ""
+      "en": "https://www.youtube.com/shorts/cV7rX64sM6E",
+      "hi": "https://www.youtube.com/shorts/3wVH2V1aLLA",
+      "es": "https://www.youtube.com/shorts/ZBrJMb_J6dk"
     },
     "1.4": {
-      "en": "",
-      "hi": "",
-      "es": ""
+      "en": "https://www.youtube.com/shorts/fEb3sjsZQQM",
+      "hi": "https://www.youtube.com/shorts/m4Pibn_oBfk",
+      "es": "https://www.youtube.com/shorts/R2NA94X3oUY"
     },
     "1.5": {
-      "en": "",
-      "hi": "",
-      "es": ""
+      "en": "https://www.youtube.com/shorts/Pj1WLCDTySc",
+      "hi": "https://www.youtube.com/shorts/aBsPLPu79CI",
+      "es": "https://www.youtube.com/shorts/e_bZF6G4Knw"
     },
     "1.6": {
-      "en": "",
-      "hi": "",
-      "es": ""
+      "en": "https://www.youtube.com/shorts/v3Rrweco864",
+      "hi": "https://www.youtube.com/shorts/FfgrY9Ham0A",
+      "es": "https://www.youtube.com/shorts/WH8vv8wNW00"
+    },
+    "1.7": {
+      "en": "https://www.youtube.com/shorts/oXw4Woxku1U",
+      "hi": "https://www.youtube.com/shorts/BbVB3bCCHQM",
+      "es": "https://www.youtube.com/shorts/whaBJTEQgtA"
+    },
+    "1.8": {
+      "en": "https://www.youtube.com/shorts/SEEt7JKvO0c",
+      "hi": "https://www.youtube.com/shorts/WmCDTZyxSoY",
+      "es": "https://www.youtube.com/shorts/0AgU16TABmo"
+    },
+    "1.9": {
+      "en": "https://www.youtube.com/shorts/wlPtph-aiBI",
+      "hi": "https://www.youtube.com/shorts/fSmJb09Wrq4",
+      "es": "https://www.youtube.com/shorts/1n5RQ2hFhsA"
+    },
+    "1.10": {
+      "en": "https://www.youtube.com/shorts/jYdI-ZM3xkg",
+      "hi": "https://www.youtube.com/shorts/f6wmGvEf4QA",
+      "es": "https://www.youtube.com/shorts/aJNb5AqIW3o"
+    },
+    "1.11": {
+      "en": "https://www.youtube.com/shorts/ITpm-sUNHXw",
+      "hi": "https://www.youtube.com/shorts/6g6YELVYWFE",
+      "es": "https://www.youtube.com/shorts/c7M2JJZfvdY"
+    },
+    "1.12": {
+      "en": "https://www.youtube.com/shorts/9GkU_SeOHgs",
+      "hi": "https://www.youtube.com/shorts/kGKcNfDS2Bg",
+      "es": "https://www.youtube.com/shorts/fDUw8rggqto"
+    },
+    "1.13": {
+      "en": "https://www.youtube.com/shorts/Rnw6NNiN_qM",
+      "hi": "https://www.youtube.com/shorts/Hpw_Mr8FO5c",
+      "es": "https://www.youtube.com/shorts/Kl8AF7Nn4RY"
+    },
+    "1.14": {
+      "en": "https://www.youtube.com/shorts/3tVDnCBEg_0",
+      "hi": "https://www.youtube.com/shorts/nwbkcbiGAZU",
+      "es": "https://www.youtube.com/shorts/KzMvViF0kHo"
+    },
+    "1.15": {
+      "en": "https://www.youtube.com/shorts/koteerPc_bc",
+      "hi": "https://www.youtube.com/shorts/TOmfYiLaVjY",
+      "es": "https://www.youtube.com/shorts/tg7D4JrWrZ4"
+    },
+    "1.16": {
+      "en": "https://www.youtube.com/shorts/SGeD9Xso95w",
+      "hi": "https://www.youtube.com/shorts/LYt1YiPAAY4",
+      "es": "https://www.youtube.com/shorts/0PkV2yT0UFc"
+    },
+    "1.17": {
+      "en": "https://www.youtube.com/shorts/CwMtnOnULgk",
+      "hi": "https://www.youtube.com/shorts/B9WQN4A3jiE",
+      "es": "https://www.youtube.com/shorts/PSBSVx1QpxI"
+    },
+    "1.18": {
+      "en": "https://www.youtube.com/shorts/4mPWJi53xks",
+      "hi": "https://www.youtube.com/shorts/qn7IRVMr3qw",
+      "es": "https://www.youtube.com/shorts/MiR4asn3ZOE"
+    },
+    "1.19": {
+      "en": "https://www.youtube.com/shorts/a7QF0tWZbKQ",
+      "hi": "https://www.youtube.com/shorts/2uMFl4CAPDs",
+      "es": "https://www.youtube.com/shorts/PMKMBDCdbnc"
+    },
+    "1.20": {
+      "en": "https://www.youtube.com/shorts/k75_wPCOXJ8",
+      "hi": "https://www.youtube.com/shorts/-s7w3eWScJI",
+      "es": "https://www.youtube.com/shorts/xxDNZcKE_nI"
+    },
+    "1.21": {
+      "en": "https://www.youtube.com/shorts/4sf6pIepX5A",
+      "hi": "https://www.youtube.com/shorts/uzBsWOERHDM",
+      "es": "https://www.youtube.com/shorts/G1s2eKX2-jI"
+    },
+    "1.22": {
+      "en": "https://www.youtube.com/shorts/Tl5Phz9rNSI",
+      "hi": "https://www.youtube.com/shorts/NHRvM2q56VU",
+      "es": "https://www.youtube.com/shorts/qRU2fhlI8QU"
+    },
+    "1.23": {
+      "en": "https://www.youtube.com/shorts/ktvVFm9KBoA",
+      "hi": "https://www.youtube.com/shorts/jNFKOPMgos0",
+      "es": "https://www.youtube.com/shorts/8iTUeepRGck"
+    },
+    "1.24": {
+      "en": "https://www.youtube.com/shorts/BYTu_ZIv_kw",
+      "hi": "https://www.youtube.com/shorts/cHKPy8bqO3k",
+      "es": "https://www.youtube.com/shorts/20xCT8ruUH0"
+    },
+    "1.25": {
+      "en": "https://www.youtube.com/shorts/jhm-4muJ_sc",
+      "hi": "https://www.youtube.com/shorts/pvzduMGqNMo",
+      "es": "https://www.youtube.com/shorts/_Ac0YCy0rwY"
+    },
+    "1.26": {
+      "en": "https://www.youtube.com/shorts/_qLyKgJa-Zg",
+      "hi": "https://www.youtube.com/shorts/aPEehNzHMXc",
+      "es": "https://www.youtube.com/shorts/kcjh4tDzNBA"
+    },
+    "1.27": {
+      "en": "https://www.youtube.com/shorts/vU0ITDW5CpE",
+      "hi": "https://www.youtube.com/shorts/Bk6MxlO_tbU",
+      "es": "https://www.youtube.com/shorts/_Ptx0dxss_I"
+    },
+    "1.28": {
+      "en": "https://www.youtube.com/shorts/hVFdloWH4Qw",
+      "hi": "https://www.youtube.com/shorts/tngf4CZN-yc",
+      "es": "https://www.youtube.com/shorts/Uw_y6twZplw"
+    },
+    "1.29": {
+      "en": "https://www.youtube.com/shorts/F26fquKC9aQ",
+      "hi": "https://www.youtube.com/shorts/te4r0W-1t1Q",
+      "es": "https://www.youtube.com/shorts/874tkyXvNAM"
+    },
+    "1.30": {
+      "en": "https://www.youtube.com/shorts/LeYqZQdfkl4",
+      "hi": "https://www.youtube.com/shorts/niTejT7fSf0",
+      "es": "https://www.youtube.com/shorts/D4lI0_EAO7c"
     }
   },
-  "_instructions": "Attach YouTube Short or video links per language ('en', 'hi', 'es') for each shlok ID. Watch stays hidden whenever no link is attached or when another language is active in version 1."
+  "_instructions": "Per-language YouTube Short links (en, hi, es) for Bhagavad Gita shloks. Watch appears automatically whenever a link is present for the active v1 language."
 }

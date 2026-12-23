@@ -96,7 +96,10 @@ class HomeWidgetService {
   bool _initialized = false;
   bool _supported = true;
 
-  Future<void> init({void Function(String shlokId)? onWidgetTap}) async {
+  Future<void> init({
+    void Function(String shlokId)? onWidgetTap,
+    void Function(String shlokId)? onWatchTap,
+  }) async {
     if (kIsWeb) {
       _supported = false;
       return;
@@ -115,16 +118,21 @@ class HomeWidgetService {
       }
     }
 
-    if (onWidgetTap != null && _supported) {
+    if ((onWidgetTap != null || onWatchTap != null) && _supported) {
+      void dispatchUri(Uri? uri) {
+        final id = _extractShlokId(uri);
+        if (id == null) return;
+        if (uri?.host == 'watch' && onWatchTap != null) {
+          onWatchTap(id);
+        } else if (onWidgetTap != null) {
+          onWidgetTap(id);
+        }
+      }
+
       try {
         final initialUri = await HomeWidget.initiallyLaunchedFromHomeWidget();
-        final id = _extractShlokId(initialUri);
-        if (id != null) onWidgetTap(id);
-
-        HomeWidget.widgetClicked.listen((uri) {
-          final clickedId = _extractShlokId(uri);
-          if (clickedId != null) onWidgetTap(clickedId);
-        });
+        dispatchUri(initialUri);
+        HomeWidget.widgetClicked.listen(dispatchUri);
       } catch (e) {
         debugPrint('HomeWidget click listener skipped: $e');
       }
@@ -138,11 +146,14 @@ class HomeWidgetService {
     return null;
   }
 
-  /// Reads the shlok ID currently displayed on the native widget (in case the user
-  /// flipped shloks directly from the iOS/Android Home Screen while the app was closed).
+  /// Reads the shlok ID currently displayed on the native widget ONLY when the user
+  /// actually advanced the widget queue (`kKeyQueueIndex > 0`) from the Home Screen.
   Future<String?> readActiveWidgetShlokId() async {
     if (kIsWeb || !_supported) return null;
     try {
+      final queueIndex =
+          await HomeWidget.getWidgetData<int>(kKeyQueueIndex) ?? 0;
+      if (queueIndex <= 0) return null;
       return await HomeWidget.getWidgetData<String>(kKeyShlokId);
     } catch (_) {
       return null;

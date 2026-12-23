@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'screens/home_shell.dart';
 import 'screens/onboarding_screen.dart';
 import 'services/gita_controller.dart';
+import 'services/shlok_video_engine.dart';
 import 'theme/gita_themes.dart';
 
 Future<void> main() async {
@@ -55,6 +56,9 @@ class _BhagavadGitaAppState extends State<BhagavadGitaApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && _controller.isReady) {
       _controller.handleAppResumed();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      ShlokVideoEngine.instance.pauseIfBackgrounded();
     }
   }
 

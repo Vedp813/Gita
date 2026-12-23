@@ -4,6 +4,7 @@ import 'package:bhagavad_gita/models/gita_models.dart';
 import 'package:bhagavad_gita/services/direct_share_service.dart';
 import 'package:bhagavad_gita/services/gita_controller.dart';
 import 'package:bhagavad_gita/services/gita_repository.dart';
+import 'package:bhagavad_gita/services/shlok_video_engine.dart';
 import 'package:bhagavad_gita/utils/sanskrit_phonetics.dart';
 import 'package:bhagavad_gita/widgets/shlok_video_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,8 +36,48 @@ void main() {
 
       final bg247 = repo.shlokById('2.47')!;
       expect(bg247.sanskrit, contains('कर्मण्येवाधिकारस्ते'));
-      // By default before links are attached, Watch is hidden/disabled
+      // Shloks without attached links (e.g. 2.47 and 1.31) keep Watch hidden/disabled
       expect(repo.hasVideoFor(bg247, GitaLanguage.english), isFalse);
+      expect(
+        repo.hasVideoFor(repo.shlokById('1.31')!, GitaLanguage.english),
+        isFalse,
+      );
+
+      // Verify all 30 Chapter 1 shloks (1.1 through 1.30) have distinct embedded YouTube Shorts
+      // across English, Hindi, and Spanish (90 unique videos), while other 7 languages stay disabled in v1
+      final seenVideoIds = <String>{};
+      for (var v = 1; v <= 30; v++) {
+        final shlok = repo.shlokById('1.$v')!;
+        for (final activeLang in [
+          GitaLanguage.english,
+          GitaLanguage.hindi,
+          GitaLanguage.spanish,
+        ]) {
+          expect(
+            repo.hasVideoFor(shlok, activeLang),
+            isTrue,
+            reason: 'Missing video for 1.$v in $activeLang',
+          );
+          final vid = extractYouTubeVideoId(
+            repo.videoUrlFor(shlok, activeLang)!,
+          );
+          expect(vid, isNotNull);
+          expect(vid!.length, equals(11));
+          seenVideoIds.add(vid);
+        }
+        for (final disabledV1Lang in [
+          GitaLanguage.gujarati,
+          GitaLanguage.marathi,
+          GitaLanguage.sanskrit,
+          GitaLanguage.tamil,
+          GitaLanguage.telugu,
+          GitaLanguage.kannada,
+          GitaLanguage.bengali,
+        ]) {
+          expect(repo.hasVideoFor(shlok, disabledV1Lang), isFalse);
+        }
+      }
+      expect(seenVideoIds.length, equals(90));
 
       // Verify YouTube Short & watch URL ID extraction + v1 en/hi/es gating
       expect(
@@ -47,22 +88,19 @@ void main() {
         extractYouTubeVideoId('https://youtu.be/dQw4w9WgXcQ'),
         equals('dQw4w9WgXcQ'),
       );
-      repo.debugSetVideoUrlForTest(
-        '1.1',
-        GitaLanguage.english,
-        'https://youtube.com/shorts/dQw4w9WgXcQ',
+      expect(
+        extractYouTubeId('https://www.youtube.com/embed/CZpizHR8xYo?rel=0'),
+        equals('CZpizHR8xYo'),
       );
+      expect(ShlokVideoEngine.instance.isSupported, isFalse);
       repo.debugSetVideoUrlForTest(
-        '1.1',
+        '2.47',
         GitaLanguage.gujarati,
         'https://youtube.com/shorts/dQw4w9WgXcQ',
       );
-      final bg11 = repo.shlokById('1.1')!;
-      expect(repo.hasVideoFor(bg11, GitaLanguage.english), isTrue);
       // Gujarati must still have Watch disabled in v1 even if a URL were present
-      expect(repo.hasVideoFor(bg11, GitaLanguage.gujarati), isFalse);
-      repo.debugSetVideoUrlForTest('1.1', GitaLanguage.english, null);
-      repo.debugSetVideoUrlForTest('1.1', GitaLanguage.gujarati, null);
+      expect(repo.hasVideoFor(bg247, GitaLanguage.gujarati), isFalse);
+      repo.debugSetVideoUrlForTest('2.47', GitaLanguage.gujarati, null);
 
       await repo.ensureLanguageLoaded(GitaLanguage.english);
       final en247 = repo.translationFor(bg247, GitaLanguage.english);

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 import 'package:flutter/services.dart';
 
 import '../services/gita_controller.dart';
+import '../services/shlok_video_engine.dart';
 import '../widgets/completion_badge_screen.dart';
+import '../widgets/shlok_video_sheet.dart';
 import 'chapters_screen.dart';
 import 'saved_screen.dart';
 import 'shlok_feed_screen.dart';
@@ -64,6 +67,21 @@ class _HomeShellState extends State<HomeShell> {
         setState(() => _tabIndex = 0);
       }
     }
+    if (widget.controller.pendingWatchShlokId != null) {
+      final watchId = widget.controller.consumePendingWatchShlokId();
+      if (watchId != null && mounted) {
+        final shlok = widget.controller.allShloks
+            .where((s) => s.id == watchId)
+            .firstOrNull;
+        if (shlok != null && widget.controller.hasVideoFor(shlok)) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              showShlokVideoSheet(context, widget.controller, shlok);
+            }
+          });
+        }
+      }
+    }
   }
 
   void _openShlokInFeed(String shlokId) {
@@ -86,20 +104,51 @@ class _HomeShellState extends State<HomeShell> {
           : SystemUiOverlayStyle.dark,
       child: Scaffold(
         extendBody: true,
-        body: IndexedStack(
-          index: _tabIndex,
+        body: Stack(
+          fit: StackFit.expand,
           children: [
-            ShlokFeedScreen(
-              controller: c,
-              isTabActive: _tabIndex == 0,
+            IndexedStack(
+              index: _tabIndex,
+              children: [
+                ShlokFeedScreen(
+                  controller: c,
+                  isTabActive: _tabIndex == 0,
+                ),
+                ChaptersScreen(
+                  controller: c,
+                  onSelectShlok: _openShlokInFeed,
+                ),
+                SavedScreen(
+                  controller: c,
+                  onSelectShlok: _openShlokInFeed,
+                ),
+              ],
             ),
-            ChaptersScreen(
-              controller: c,
-              onSelectShlok: _openShlokInFeed,
-            ),
-            SavedScreen(
-              controller: c,
-              onSelectShlok: _openShlokInFeed,
+
+            // 1x1 zero-opacity background host keeping the persistent YouTube
+            // IFrame API WebView attached & unthrottled while the user reads,
+            // detaching automatically the instant fullscreen Watch opens.
+            ListenableBuilder(
+              listenable: ShlokVideoEngine.instance,
+              builder: (context, _) {
+                final engine = ShlokVideoEngine.instance;
+                if (!engine.shouldParkInBackground ||
+                    engine.controller == null) {
+                  return const SizedBox.shrink();
+                }
+                return Positioned(
+                  left: 0,
+                  bottom: 0,
+                  width: 1,
+                  height: 1,
+                  child: IgnorePointer(
+                    child: Opacity(
+                      opacity: 0.01,
+                      child: WebViewWidget(controller: engine.controller!),
+                    ),
+                  ),
+                );
+              },
             ),
           ],
         ),

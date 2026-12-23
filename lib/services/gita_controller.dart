@@ -12,6 +12,7 @@ import '../utils/shlok_story_engine.dart';
 import 'gita_repository.dart';
 import 'home_widget_service.dart';
 import 'reminder_service.dart';
+import 'shlok_video_engine.dart';
 
 class GitaController extends ChangeNotifier {
   GitaController({GitaRepository? repository})
@@ -87,6 +88,7 @@ class GitaController extends ChangeNotifier {
 
   int _jumpRevision = 0;
   int _externalJumpRevision = 0;
+  String? _pendingWatchShlokId;
 
   // Getters
   bool get isReady => _isReady;
@@ -157,6 +159,13 @@ class GitaController extends ChangeNotifier {
       chapters.isNotEmpty && completedChaptersCount >= chapters.length;
 
   bool get pendingCompletionCelebration => _pendingCompletionCelebration;
+  String? get pendingWatchShlokId => _pendingWatchShlokId;
+
+  String? consumePendingWatchShlokId() {
+    final id = _pendingWatchShlokId;
+    _pendingWatchShlokId = null;
+    return id;
+  }
 
   bool consumeCompletionCelebration() {
     if (!_pendingCompletionCelebration) return false;
@@ -321,6 +330,13 @@ class GitaController extends ChangeNotifier {
         _externalJumpRevision++;
         jumpToShlok(shlokId);
       },
+      onWatchTap: (shlokId) {
+        launchedFromWidgetTap = true;
+        _externalJumpRevision++;
+        jumpToShlok(shlokId);
+        _pendingWatchShlokId = shlokId;
+        notifyListeners();
+      },
     );
     if (!launchedFromWidgetTap) {
       final activeWidgetId =
@@ -335,6 +351,32 @@ class GitaController extends ChangeNotifier {
       }
     }
     await syncHomeWidget();
+    _triggerVideoPrewarm(immediate: true);
+  }
+
+  /// Pre-warms the persistent YouTube Short WebView + stream buffer and client-side
+  /// caches 9:16 posters for the active and upcoming shloks in the background.
+  void _triggerVideoPrewarm({bool immediate = false}) {
+    if (!_onboardingDone || _feed.isEmpty) return;
+    final currentUrl = videoUrlFor(currentShlok);
+    final len = _feed.length;
+    final next1Url =
+        len > 1 ? videoUrlFor(_feed[(_currentFeedIndex + 1) % len]) : null;
+    final next2Url =
+        len > 2 ? videoUrlFor(_feed[(_currentFeedIndex + 2) % len]) : null;
+    final fallback11 = _repo.shlokById('1.1');
+    final fallbackUrl = fallback11 != null ? videoUrlFor(fallback11) : null;
+
+    final primaryUrl = currentUrl ?? next1Url ?? next2Url ?? fallbackUrl;
+    ShlokVideoEngine.instance.schedulePrewarm(
+      primaryVideoUrl: primaryUrl,
+      upcomingVideoUrls: [
+        next1Url,
+        next2Url,
+        fallbackUrl,
+      ],
+      immediate: immediate,
+    );
   }
 
   void _refreshStreak(SharedPreferences p) {
@@ -433,6 +475,7 @@ class GitaController extends ChangeNotifier {
     }
     notifyListeners();
     unawaited(syncHomeWidget());
+    _triggerVideoPrewarm(immediate: true);
   }
 
   void onPageChanged(int index) {
@@ -443,6 +486,7 @@ class GitaController extends ChangeNotifier {
     _prefs?.setString(_kCurrentShlokId, _currentShlokId);
     notifyListeners();
     unawaited(syncHomeWidget());
+    _triggerVideoPrewarm(immediate: false);
   }
 
   void _recordRead(String shlokId, {required bool persist}) {
@@ -475,6 +519,7 @@ class GitaController extends ChangeNotifier {
     _prefs?.setString(_kCurrentShlokId, shlokId);
     notifyListeners();
     unawaited(syncHomeWidget());
+    _triggerVideoPrewarm(immediate: true);
   }
 
   Future<void> setLanguage(GitaLanguage lang) async {
@@ -484,6 +529,7 @@ class GitaController extends ChangeNotifier {
     notifyListeners();
     unawaited(_prefs?.setString(_kLanguage, lang.code));
     unawaited(syncHomeWidget());
+    _triggerVideoPrewarm(immediate: true);
     if (_reminderEnabled) {
       unawaited(_rescheduleActiveReminder());
     }
@@ -513,6 +559,7 @@ class GitaController extends ChangeNotifier {
     notifyListeners();
     unawaited(_prefs?.setString(_kFeedOrder, mode.name));
     unawaited(syncHomeWidget());
+    _triggerVideoPrewarm(immediate: true);
   }
 
   Future<void> setShowSanskrit(bool value) async {
@@ -664,6 +711,7 @@ class GitaController extends ChangeNotifier {
       return;
     }
     await syncHomeWidget();
+    _triggerVideoPrewarm(immediate: false);
   }
 
   Future<void> syncHomeWidget() async {
