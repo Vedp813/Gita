@@ -36,18 +36,22 @@ void main() {
 
       final bg247 = repo.shlokById('2.47')!;
       expect(bg247.sanskrit, contains('कर्मण्येवाधिकारस्ते'));
-      // Shloks without attached links (e.g. 2.47 and 1.31) keep Watch hidden/disabled
+      // Shloks without attached links yet (e.g. 2.47 and 2.25) keep Watch hidden/disabled
       expect(repo.hasVideoFor(bg247, GitaLanguage.english), isFalse);
       expect(
-        repo.hasVideoFor(repo.shlokById('1.31')!, GitaLanguage.english),
+        repo.hasVideoFor(repo.shlokById('2.25')!, GitaLanguage.english),
         isFalse,
       );
 
-      // Verify all 30 Chapter 1 shloks (1.1 through 1.30) have distinct embedded YouTube Shorts
-      // across English, Hindi, and Spanish (90 unique videos), while other 7 languages stay disabled in v1
+      // Verify all 70 embedded shloks (1.1..1.46 + 2.1..2.24) have distinct YouTube Shorts
+      // across English, Hindi, and Spanish (210 unique videos), while other 7 languages stay disabled in v1
+      final expectedVideoVerseIds = <String>[
+        for (var v = 1; v <= 46; v++) '1.$v',
+        for (var v = 1; v <= 24; v++) '2.$v',
+      ];
       final seenVideoIds = <String>{};
-      for (var v = 1; v <= 30; v++) {
-        final shlok = repo.shlokById('1.$v')!;
+      for (final sid in expectedVideoVerseIds) {
+        final shlok = repo.shlokById(sid)!;
         for (final activeLang in [
           GitaLanguage.english,
           GitaLanguage.hindi,
@@ -56,7 +60,7 @@ void main() {
           expect(
             repo.hasVideoFor(shlok, activeLang),
             isTrue,
-            reason: 'Missing video for 1.$v in $activeLang',
+            reason: 'Missing video for $sid in $activeLang',
           );
           final vid = extractYouTubeVideoId(
             repo.videoUrlFor(shlok, activeLang)!,
@@ -77,7 +81,7 @@ void main() {
           expect(repo.hasVideoFor(shlok, disabledV1Lang), isFalse);
         }
       }
-      expect(seenVideoIds.length, equals(90));
+      expect(seenVideoIds.length, equals(210));
 
       // Verify YouTube Short & watch URL ID extraction + v1 en/hi/es gating
       expect(
